@@ -2,8 +2,8 @@ import numpy as np
 import glfw
 
 class Car:
-    def __init__(self, object3d):
-        self.object3d = object3d
+    def __init__(self, hitbox):
+        self.hitbox = hitbox
         self.friction = 0.995
         self.gravity = np.array([0.0, -9.81, 0.0, 0.0], dtype=np.float32)
         self.rotation_speed = 2
@@ -12,18 +12,18 @@ class Car:
 
     def move(self, dt):
         # Gestion des inputs
-        window = self.object3d.window
-        dir = self.object3d.dir
-        velocity = self.object3d.velocity
+        window = self.hitbox.window
+        dir = self.hitbox.dir
+        velocity = self.hitbox.velocity
 
         if glfw.get_key(window, glfw.KEY_W) == glfw.PRESS:
             velocity += dir * self.speed * dt
         if glfw.get_key(window, glfw.KEY_S) == glfw.PRESS:
             velocity -= dir * self.speed * dt
         if glfw.get_key(window, glfw.KEY_A) == glfw.PRESS:
-            self.object3d.angle[1] -= self.rotation_speed * dt
+            self.hitbox.angle[1] -= self.rotation_speed * dt
         if glfw.get_key(window, glfw.KEY_D) == glfw.PRESS:
-            self.object3d.angle[1] += self.rotation_speed * dt
+            self.hitbox.angle[1] += self.rotation_speed * dt
 
         # Calcul de la vitesse horizontale projetée sur la nouvelle direction
         horizontal_velocity = np.array([velocity[0], 0.0, velocity[2], 0.0], dtype=np.float32)
@@ -36,15 +36,15 @@ class Car:
         vertical_velocity += self.gravity * dt
 
         # Recomposer la vélocité totale
-        self.object3d.velocity = horizontal_velocity + vertical_velocity
+        self.hitbox.velocity = horizontal_velocity + vertical_velocity
 
         # Mettre à jour la position
-        self.object3d.position += self.object3d.velocity * dt
+        self.hitbox.position += self.hitbox.velocity * dt
 
     def jetpack(self, dt):
         # Implémentation du jetpack
         if self.jetpack_active:
             # On vérifie si le cube ne touche pas le sol avant d'appliquer la poussée
-            if self.object3d.position[1] - self.object3d.size[1] / 2 > 0.1:
-                if glfw.get_key(self.object3d.window, glfw.KEY_SPACE) == glfw.PRESS:
-                    self.object3d.velocity[1] += 20 * dt
+            if self.hitbox.position[1] - self.hitbox.size[1] / 2 > 0.1:
+                if glfw.get_key(self.hitbox.window, glfw.KEY_SPACE) == glfw.PRESS:
+                    self.hitbox.velocity[1] += 20 * dt
