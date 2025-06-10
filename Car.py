@@ -8,6 +8,7 @@ class Car:
         self.gravity = np.array([0.0, -9.81, 0.0, 0.0], dtype=np.float32)
         self.rotation_speed = 2
         self.speed = 20
+        self.jetpack_active = False
 
     def move(self, dt):
         # Gestion des inputs
@@ -39,3 +40,11 @@ class Car:
 
         # Mettre à jour la position
         self.object3d.position += self.object3d.velocity * dt
+
+    def jetpack(self, dt):
+        # Implémentation du jetpack
+        if self.jetpack_active:
+            # On vérifie si le cube ne touche pas le sol avant d'appliquer la poussée
+            if self.object3d.position[1] - self.object3d.size[1] / 2 > 0.1:
+                if glfw.get_key(self.object3d.window, glfw.KEY_SPACE) == glfw.PRESS:
+                    self.object3d.velocity[1] += 20 * dt

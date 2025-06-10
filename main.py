@@ -127,6 +127,7 @@ class Game(object):
                 self.angle[0] = max(-89*np.pi/180, self.angle[0] - 1 * dt)
 
             self.car.move(dt)
+            self.car.jetpack(dt)
 
             self.collision_manager.apply_collision(self.car.object3d, self.sol)
             self.collision_manager.apply_collision(self.car.object3d, self.sphere)
