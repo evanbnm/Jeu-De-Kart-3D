@@ -136,4 +136,4 @@ def create_kart(shader_program, window):
     angle = np.zeros(3)                                 # aucune rotation au début
     size = np.array([1.5, 0.6, 2.0])                     # taille utilisée pour les collisions
 
-    return Object3D(vao, position, angle, shader_program, texture, len(indices), size, window)
+    return Object3D(vao, position, angle, shader_program, texture, len(indices), size, window, False)

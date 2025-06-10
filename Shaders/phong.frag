@@ -10,6 +10,7 @@ in vec3 vColor;
 in vec2 vUV;
 
 uniform sampler2D tex; 
+uniform vec4 u_color;
 
 vec3 light = vec3(0.5, 50.0, 0.5);
 
@@ -26,7 +27,7 @@ void main (void)
   float ambiant  = 0.2;
 
   vec4 white = vec4(1.0,1.0,1.0,0.0);
-  vec4 color_final = vec4(vColor,1) * texture(tex, vUV);
+  vec4 color_final = vec4(vColor,1) * texture(tex, vUV) * u_color;
 
   color = (ambiant+diffuse)*color_final+specular*white;
 

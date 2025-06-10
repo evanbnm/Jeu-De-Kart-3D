@@ -55,6 +55,9 @@ class Game(object):
         glfw.swap_interval(1)
         # activation de la gestion de la profondeur
         GL.glEnable(GL.GL_DEPTH_TEST)
+        GL.glEnable(GL.GL_BLEND)
+        GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
+
 
     def init_programs(self):
         self.program = tool.create_program_from_file('Shaders/phong.vert', 'Shaders/phong.frag')
@@ -96,8 +99,10 @@ class Game(object):
         self.vao_cube = tool.load_to_gpu(sommets_cube, index_cube)
         self.vao_sphere = tool.load_to_gpu(sommets_sphere, index_sphere)
 
-        self.sol = Object3D(self.vao_sol, np.array([0, 1, 0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.texture_sol, 2*3, np.array([size_sol, 0, size_sol], dtype=np.float32),self.window)
-        self.sphere = Object3D(self.vao_sphere, np.array([0.5, 0.5, -2, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.default, len(index_sphere)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32),self.window)        
+        self.sol = Object3D(self.vao_sol, np.array([0, 1, 0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.texture_sol, 2*3, np.array([size_sol, 0, size_sol], dtype=np.float32),self.window, False)
+        self.sphere = Object3D(self.vao_sphere, np.array([0.5, 0.5, -2, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.default, len(index_sphere)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32),self.window, False)        
+        self.cube = Object3D(self.vao_cube, np.array([0.5, 2, -2, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.texture_cube, len(index_cube)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32),self.window, False)
+        self.cube_item = Object3D(self.vao_cube, np.array([0.0, 1.5, -5.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.program, self.texture_cube, len(index_cube)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32), self.window, True)
 
 
     def run(self):
@@ -135,10 +140,20 @@ class Game(object):
             loc = GL.glGetUniformLocation(prog, "view")
             GL.glUniformMatrix4fv(loc, 1, GL.GL_FALSE, view)
 
+            t = glfw.get_time()
+            r = 0.5 + 0.5 * np.sin(t * 2.0)
+            g = 0.5 + 0.5 * np.sin(t * 1.5 + 2)
+            b = 0.5 + 0.5 * np.sin(t * 1.3 + 4)
+            a = 0.4  # transparence constante
+
+            color = np.array([r, g, b, a], dtype=np.float32)
+
             # Affichage des objets
             self.sol.render()
             self.sphere.render()
             self.kart.render()
+            self.cube.render()
+            self.cube_item.render(color)
 
             # changement de buffer d'affichage pour éviter un effet de scintillement
             glfw.swap_buffers(self.window)
