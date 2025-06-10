@@ -10,6 +10,7 @@ import tool
 from Basics.sol import sommets_sol, index_sol, size_sol
 from Basics.cube import sommets_cube, index_cube
 from Basics.sphere import sommets_sphere, index_sphere
+from KartFactory import create_kart  
 
 from Object3D import Object3D
 from CollisionManager import CollisionManager
@@ -89,7 +90,8 @@ class Game(object):
         self.texture_diamond = tool.load_texture('Textures/diamond.png')
 
 
-
+        # création de l'objet 3D pour le kart
+        self.kart = create_kart(self.program, self.window)
 
         # attribution d'une liste d'état (1 indique la création d'une seule liste)
         
