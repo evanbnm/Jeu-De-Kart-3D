@@ -14,6 +14,7 @@ from KartFactory import create_kart
 
 from Object3D import Object3D
 from CollisionManager import CollisionManager
+from Car import Car
 
 class Game(object):
     """ fenêtre GLFW avec openGL """
@@ -24,8 +25,8 @@ class Game(object):
         self.init_data()
         self.i = 0
         self.j = 0
-        self.position = pyrr.Vector4([10.0, 3.0, 10.0, 1.0])
-        self.angle = pyrr.Vector3([0.0, 0.0, 0.0])
+        #self.position = pyrr.Vector4([10.0, 3.0, 10.0, 1.0])
+        #self.angle = pyrr.Vector3([0.0, 0.0, 0.0])
         self.velocity = pyrr.Vector4([0.0, 0.0, 0.0, 1.0])
         self.gravity = pyrr.Vector4([0.0, -9.81, 0.0, 0.0])
 
@@ -102,7 +103,8 @@ class Game(object):
 
         self.sol = Object3D(self.vao_sol, np.array([0, 1, 0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.texture_sol, 2*3, np.array([size_sol, 0, size_sol], dtype=np.float32),self.window)
         self.sphere = Object3D(self.vao_sphere, np.array([0.5, 0.5, -2, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.default, len(index_sphere)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32),self.window)
-        self.cube = Object3D(self.vao_cube, np.array([-10.0, 0.0, 10.0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.texture_cube, 6*3*3, np.array([1.0, 1.0, 1.0], dtype=np.float32),self.window)
+        self.cube = Object3D(self.vao_cube, np.array([-10.0, 5.0, 10.0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.texture_cube, 6*3*3, np.array([1.0, 1.0, 1.0], dtype=np.float32),self.window)
+        self.car = Car(self.cube)
 
     def run(self):
         # boucle d'affichage
@@ -124,13 +126,13 @@ class Game(object):
             if glfw.get_key(self.window, glfw.KEY_K) == glfw.PRESS:
                 self.angle[0] = max(-89*np.pi/180, self.angle[0] - 1 * dt)
 
-            self.cube.move(self.speed, dt)
+            self.car.move(dt)
 
-            self.collision_manager.apply_collision(self.cube, self.sol)
-            self.collision_manager.apply_collision(self.cube, self.sphere)
+            self.collision_manager.apply_collision(self.car.object3d, self.sol)
+            self.collision_manager.apply_collision(self.car.object3d, self.sphere)
 
-            pos3 = np.array(self.position[:3], dtype=np.float32)
-            dir3 = np.array(self.cube.dir[:3], dtype=np.float32)  # On ne garde que les 3 premières composantes pour la direction
+            pos3 = np.array(self.car.object3d.position[:3], dtype=np.float32)
+            dir3 = np.array(self.car.object3d.dir[:3], dtype=np.float32)  # On ne garde que les 3 premières composantes pour la direction
             camera_pos = pos3 - 7.0 * dir3 + np.array([0, 2.0, 0.0], dtype=np.float32)
             camera_target = pos3
 
@@ -143,7 +145,7 @@ class Game(object):
             # Affichage des objets
             self.sol.render()
             self.sphere.render()
-            self.cube.render(self.position, self.angle)
+            self.car.object3d.render()
 
             # changement de buffer d'affichage pour éviter un effet de scintillement
             glfw.swap_buffers(self.window)
@@ -158,8 +160,8 @@ class Game(object):
 
         if key == glfw.KEY_R and action == glfw.PRESS:
             # reset position and angle
-            self.position = pyrr.Vector4([10.0, 3.0, 10.0, 1.0])
-            self.angle = pyrr.Vector3([0.0, 0.0, 0.0])
+            self.cube.position = pyrr.Vector4([10.0, 3.0, 10.0, 1.0])
+            self.cube.angle = pyrr.Vector3([0.0, 0.0, 0.0])
             self.cube.velocity = pyrr.Vector4([0.0, 0.0, 0.0, 1.0])
 
         if key == glfw.KEY_SPACE and action == glfw.PRESS:
