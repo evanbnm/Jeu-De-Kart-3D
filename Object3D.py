@@ -2,8 +2,6 @@ import numpy as np
 import OpenGL.GL as GL
 import pyrr
 import glfw
-
-from KeyManager import KeyManager
 class Object3D:
     def __init__(self, vao, position, angle, shader_program, texture, nb_sommets, size, window):
         self.vao = vao
@@ -16,19 +14,19 @@ class Object3D:
         self.nb_sommets = nb_sommets
         self.dir = np.array([0.0, 0.0, 1.0, 0.0], dtype=np.float32) 
         self.size = size
-        self.key_manager = KeyManager(window)  # Initialize KeyManager for input handling
+        self.window = window 
         self.gravity = np.array([0.0, -9.81, 0.0, 0.0], dtype=np.float32)  # Gravity vector
         self.friction = 0.995  # Friction coefficient
         self.rotation_speed = 2  # Speed of rotation
 
     def move(self, speed, dt):
-        if self.key_manager.is_key_pressed(glfw.KEY_W):
+        if glfw.get_key(self.window, glfw.KEY_W) == glfw.PRESS:
             self.velocity += self.dir * speed * dt
-        if self.key_manager.is_key_pressed(glfw.KEY_S):
+        if glfw.get_key(self.window, glfw.KEY_S) == glfw.PRESS:
             self.velocity -= self.dir * speed * dt
-        if self.key_manager.is_key_pressed(glfw.KEY_A):
+        if glfw.get_key(self.window, glfw.KEY_A) == glfw.PRESS:
             self.angle[1] -= self.rotation_speed * dt
-        if self.key_manager.is_key_pressed(glfw.KEY_D):
+        if glfw.get_key(self.window, glfw.KEY_D) == glfw.PRESS:
             self.angle[1] += self.rotation_speed * dt
 
         horizontal_velocity = np.array([self.velocity[0], 0.0, self.velocity[2], 0.0], dtype=np.float32)
@@ -42,10 +40,6 @@ class Object3D:
         
         self.velocity = horizontal_velocity + vertical_velocity
         self.position += self.velocity * dt
-
-
-        # if np.linalg.norm(self.velocity) < 1:
-        #     self.velocity = np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32)
 
 
 

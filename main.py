@@ -29,7 +29,7 @@ class Game(object):
         self.gravity = pyrr.Vector4([0.0, -9.81, 0.0, 0.0])
 
         self.up = pyrr.Vector3([0.0, 1.0, 0.0])
-        self.speed = 50
+        self.speed = 20
 
         self.collision_manager = CollisionManager()
 
@@ -98,9 +98,9 @@ class Game(object):
         self.vao_cube = tool.load_to_gpu(sommets_cube, index_cube)
         self.vao_sphere = tool.load_to_gpu(sommets_sphere, index_sphere)
 
-        self.sol = Object3D(self.vao_sol, np.array([0, 1, 0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.texture_sol, 2*3, np.array([size_sol, 0, size_sol], dtype=np.float32), self.window)
-        self.sphere = Object3D(self.vao_sphere, np.array([0.5, 0.5, -2, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.default, len(index_sphere)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32), self.window)
-        self.cube = Object3D(self.vao_cube, np.array([-10.0, 0.0, 10.0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.texture_cube, 6*3*3, np.array([1.0, 1.0, 1.0], dtype=np.float32), self.window)
+        self.sol = Object3D(self.vao_sol, np.array([0, 1, 0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.texture_sol, 2*3, np.array([size_sol, 0, size_sol], dtype=np.float32),self.window)
+        self.sphere = Object3D(self.vao_sphere, np.array([0.5, 0.5, -2, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.default, len(index_sphere)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32),self.window)
+        self.cube = Object3D(self.vao_cube, np.array([-10.0, 0.0, 10.0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.texture_cube, 6*3*3, np.array([1.0, 1.0, 1.0], dtype=np.float32),self.window)
 
     def run(self):
         # boucle d'affichage
