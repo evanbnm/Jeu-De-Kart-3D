@@ -18,6 +18,8 @@ class Object3D:
         self.size = size
         self.key_manager = KeyManager(window)  # Initialize KeyManager for input handling
         self.gravity = np.array([0.0, -9.81, 0.0, 0.0], dtype=np.float32)  # Gravity vector
+        self.friction = 0.995  # Friction coefficient
+        self.rotation_speed = 2  # Speed of rotation
 
     def move(self, speed, dt):
         if self.key_manager.is_key_pressed(glfw.KEY_W):
@@ -25,15 +27,33 @@ class Object3D:
         if self.key_manager.is_key_pressed(glfw.KEY_S):
             self.velocity -= self.dir * speed * dt
         if self.key_manager.is_key_pressed(glfw.KEY_A):
-            self.angle[1] -= speed/45 * dt
-            self.velocity = self.velocity * self.dir
+            self.angle[1] -= self.rotation_speed * dt
         if self.key_manager.is_key_pressed(glfw.KEY_D):
-            self.angle[1] += speed/45 * dt
-            self.velocity = self.velocity * self.dir
-        self.velocity += self.gravity * dt
+            self.angle[1] += self.rotation_speed * dt
+
+        horizontal_velocity = np.array([self.velocity[0], 0.0, self.velocity[2], 0.0], dtype=np.float32)
+        vertical_velocity = np.array([0.0, self.velocity[1], 0.0, 1.0], dtype=np.float32)
+
+        horizontal_speed = np.dot(horizontal_velocity[:3], self.dir[:3])  # Peut être négatif si on recule
+        horizontal_velocity = self.dir * horizontal_speed
+        horizontal_velocity *= self.friction  # Appliquer la friction
+
+        vertical_velocity += self.gravity * dt
+        
+        self.velocity = horizontal_velocity + vertical_velocity
         self.position += self.velocity * dt
 
-        # Change the velocity in function of the angle
+
+        # if np.linalg.norm(self.velocity) < 1:
+        #     self.velocity = np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32)
+
+
+
+
+
+
+
+
         
 
     def render(self, position=None, angle=None):

@@ -29,7 +29,7 @@ class Game(object):
         self.gravity = pyrr.Vector4([0.0, -9.81, 0.0, 0.0])
 
         self.up = pyrr.Vector3([0.0, 1.0, 0.0])
-        self.speed = 20
+        self.speed = 50
 
         self.collision_manager = CollisionManager()
 
@@ -122,16 +122,6 @@ class Game(object):
             if glfw.get_key(self.window, glfw.KEY_K) == glfw.PRESS:
                 self.angle[0] = max(-89*np.pi/180, self.angle[0] - 1 * dt)
 
-            # Déplacement
-            if glfw.get_key(self.window, glfw.KEY_UP) == glfw.PRESS:
-                self.position += self.speed * self.cube.dir * dt
-            if glfw.get_key(self.window, glfw.KEY_DOWN) == glfw.PRESS:
-                self.position -= self.speed * self.cube.dir * dt
-            if glfw.get_key(self.window, glfw.KEY_LEFT) == glfw.PRESS:
-                self.angle[1] -= 1 * dt
-            if glfw.get_key(self.window, glfw.KEY_RIGHT) == glfw.PRESS:
-                self.angle[1] += 1 * dt
-
             self.cube.move(self.speed, dt)
 
             self.collision_manager.apply_collision(self.cube, self.sol)
@@ -173,7 +163,7 @@ class Game(object):
         if key == glfw.KEY_SPACE and action == glfw.PRESS:
             #  Jump
             if self.cube.position[1] - self.cube.size[1]/2 == self.sol.position[1]:
-                self.cube.velocity[1] =+ 10.0
+                self.cube.velocity[1] =+ 5.0
 
 def main():
     g = Game()

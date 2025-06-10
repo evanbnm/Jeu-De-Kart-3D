@@ -1,6 +1,6 @@
 import numpy as np
 
-size_sol = 50.0 # Taille du sol
+size_sol = 100.0 # Taille du sol
 
 half_size = size_sol / 2.0
 p0 = (-half_size, 0, -half_size) # Coin inférieur gauche
