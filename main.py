@@ -59,14 +59,16 @@ class Game(object):
     def init_programs(self):
         self.program_mystery = tool.create_program_from_file('Shaders/mystery.vert', 'Shaders/mystery.frag')
         self.program = tool.create_program_from_file('Shaders/phong.vert', 'Shaders/phong.frag')
+        self.shader = [self.program, self.program_mystery]
         GL.glUseProgram(self.program)
 
         proj4 = pyrr.matrix44.create_perspective_projection_matrix(50, self.screen_size[0] / self.screen_size[1] , 0.5, 50)
 
         # Envoie la matrice de projection au shader
-        prog = GL.glGetIntegerv(GL.GL_CURRENT_PROGRAM)
-        loc = GL.glGetUniformLocation(prog, "projection")
-        GL.glUniformMatrix4fv(loc, 1, GL.GL_FALSE, proj4)
+        for prog_id in self.shader:
+            GL.glUseProgram(prog_id)
+            loc = GL.glGetUniformLocation(prog_id, "projection")
+            GL.glUniformMatrix4fv(loc, 1, GL.GL_FALSE, proj4)
         
     def init_data(self):
         uv0 = (0, 0)
@@ -139,10 +141,10 @@ class Game(object):
 
             view = pyrr.matrix44.create_look_at(eye=camera_pos, target=camera_target, up=self.up, dtype=np.float32)
             # Envoie la matrice de vue au shader
-            GL.glUseProgram(self.program)
-            prog = GL.glGetIntegerv(GL.GL_CURRENT_PROGRAM)
-            loc = GL.glGetUniformLocation(prog, "view")
-            GL.glUniformMatrix4fv(loc, 1, GL.GL_FALSE, view)
+            for prog_id in self.shader:
+                GL.glUseProgram(prog_id)
+                loc = GL.glGetUniformLocation(prog_id, "view")
+                GL.glUniformMatrix4fv(loc, 1, GL.GL_FALSE, view)
 
             t = glfw.get_time()
             r = 0.1 + 0.9 * (0.5 + 0.5 * np.sin(t * 2.0))
