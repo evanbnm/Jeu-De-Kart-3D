@@ -57,8 +57,10 @@ class Game(object):
 
 
     def init_programs(self):
+        self.program_mystery = tool.create_program_from_file('Shaders/mystery.vert', 'Shaders/mystery.frag')
         self.program = tool.create_program_from_file('Shaders/phong.vert', 'Shaders/phong.frag')
         GL.glUseProgram(self.program)
+
         proj4 = pyrr.matrix44.create_perspective_projection_matrix(50, self.screen_size[0] / self.screen_size[1] , 0.5, 50)
 
         # Envoie la matrice de projection au shader
@@ -100,7 +102,7 @@ class Game(object):
         self.sol = Object3D(self.vao_sol, np.array([0, 1, 0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.texture_sol, 2*3, np.array([size_sol, 0, size_sol], dtype=np.float32),self.window, False)
         self.sphere = Object3D(self.vao_sphere, np.array([0.5, 0.5, -2, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.default, len(index_sphere)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32),self.window, False)        
         self.cube = Object3D(self.vao_cube, np.array([0.5, 2, -2, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.program, self.texture_cube, len(index_cube)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32),self.window, False)
-        self.cube_item = Object3D(self.vao_cube, np.array([0.0, 2, -5.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.program, self.texture_mystery, len(index_cube)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32), self.window, True)
+        self.cube_item = Object3D(self.vao_cube, np.array([0.0, 2, -5.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.program_mystery, self.texture_mystery, len(index_cube)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32), self.window, True)
 
 
     def run(self):
@@ -137,6 +139,7 @@ class Game(object):
 
             view = pyrr.matrix44.create_look_at(eye=camera_pos, target=camera_target, up=self.up, dtype=np.float32)
             # Envoie la matrice de vue au shader
+            GL.glUseProgram(self.program)
             prog = GL.glGetIntegerv(GL.GL_CURRENT_PROGRAM)
             loc = GL.glGetUniformLocation(prog, "view")
             GL.glUniformMatrix4fv(loc, 1, GL.GL_FALSE, view)
