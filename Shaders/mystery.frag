@@ -11,7 +11,7 @@ in vec2 vUV;
 uniform sampler2D tex; 
 uniform vec4 u_color;
 
-vec3 light = vec3(0.5, 50.0, 0.5);
+vec3 light = vec3(0.5, 30.0, 0.5); 
 
 void main(void)
 {
@@ -20,9 +20,9 @@ void main(void)
     vec3 r = reflect(-d, n);
     vec3 o = normalize(-coordonnee_3d_locale);
 
-    float diffuse  = 0.7 * clamp(dot(n, d), 0.0, 1.0);
-    float specular = 0.2 * pow(clamp(dot(r, o), 0.0, 1.0), 128.0);
-    float ambiant  = 0.2;
+    float diffuse  = 1.2 * clamp(dot(n, d), 0.0, 1.0);
+    float specular = 1.2 * pow(clamp(dot(r, o), 0.0, 1.0), 128.0);
+    float ambiant  = 1.2;
 
     vec4 texColor = texture(tex, vUV);
     vec4 baseColor = vec4(vColor, 1.0) * texColor * u_color;

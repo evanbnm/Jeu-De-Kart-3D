@@ -62,7 +62,7 @@ class Game(object):
         self.shader = [self.program, self.program_mystery]
         GL.glUseProgram(self.program)
 
-        proj4 = pyrr.matrix44.create_perspective_projection_matrix(50, self.screen_size[0] / self.screen_size[1] , 0.5, 50)
+        proj4 = pyrr.matrix44.create_perspective_projection_matrix(50, self.screen_size[0] / self.screen_size[1] , 0.5, 100)
 
         # Envoie la matrice de projection au shader
         for prog_id in self.shader:
