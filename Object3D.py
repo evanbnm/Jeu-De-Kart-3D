@@ -17,6 +17,7 @@ class Object3D:
         self.window = window 
         self.transparent = transparent
         self.color = None
+        self.on_ground = False  # Indique si l'objet est au sol
 
     def render(self, position=None, angle=None):
         if position is not None:

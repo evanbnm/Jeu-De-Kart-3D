@@ -39,11 +39,19 @@ class Car:
         # Recomposer la vélocité totale
         self.hitbox.velocity = horizontal_velocity + vertical_velocity
 
+        # self.jump(dt)
+
         # Mettre à jour la position
         self.hitbox.position += self.hitbox.velocity * dt
 
-        print(f"Position: {self.hitbox.position}, Angle: {self.hitbox.angle}")
+        # print(f"Position: {self.hitbox.position}, Angle: {self.hitbox.angle}")
         self.speed_norm = np.linalg.norm(self.hitbox.velocity[:3])
+
+    def jump(self):
+        if self.hitbox.on_ground:
+            self.hitbox.position[1] += 0.01  # Pour éviter de coller au sol après le saut
+            self.hitbox.velocity[1] += 7
+            
 
     def jetpack(self, dt):
         # Implémentation du jetpack

@@ -3,23 +3,8 @@ class CollisionManager:
         pass
 
     def apply_collision(self, obj1, obj2):
-        if self.detect_collision(obj1, obj2):
-            # Calcul des overlaps sur chaque axe
-            overlaps = []
-            for i in range(3):
-                min1 = obj1.position[i] - obj1.size[i] / 2
-                max1 = obj1.position[i] + obj1.size[i] / 2
-                min2 = obj2.position[i] - obj2.size[i] / 2
-                max2 = obj2.position[i] + obj2.size[i] / 2
-                overlap = min(max1, max2) - max(min1, min2)
-                overlaps.append(overlap)
-            # Trouver l'axe avec le plus petit overlap (collision la plus faible)
-            min_overlap = min(overlaps)
-            axe_index = overlaps.index(min_overlap)
-            axe = ['x', 'y', 'z'][axe_index]
-            self.handle_collision(obj1, obj2, axe)
-        
-
+        axe = self.detect_collision_and_axe(obj1, obj2)
+        self.handle_collision(obj1, obj2, axe)
 
     def detect_collision(self, obj1, obj2):
          # Calcul des coins min/max à partir du centre
@@ -55,3 +40,24 @@ class CollisionManager:
                 obj1.position[2] = obj2.position[2] - (obj2.size[2] + obj1.size[2]) / 2
             else:
                 obj1.position[2] = obj2.position[2] + (obj2.size[2] + obj1.size[2]) / 2
+
+    def detect_axe_collision(self, obj1, obj2):
+        # Calcul des overlaps sur chaque axe
+        overlaps = []
+        for i in range(3):
+            min1 = obj1.position[i] - obj1.size[i] / 2
+            max1 = obj1.position[i] + obj1.size[i] / 2
+            min2 = obj2.position[i] - obj2.size[i] / 2
+            max2 = obj2.position[i] + obj2.size[i] / 2
+            overlap = min(max1, max2) - max(min1, min2)
+            overlaps.append(overlap)
+        # Trouver l'axe avec le plus petit overlap (collision la plus faible)
+        min_overlap = min(overlaps)
+        axe_index = overlaps.index(min_overlap)
+        axe = ['x', 'y', 'z'][axe_index]
+        return axe
+    
+    def detect_collision_and_axe(self, obj1, obj2):
+        if self.detect_collision(obj1, obj2):
+            axe = self.detect_axe_collision(obj1, obj2)
+            return axe

@@ -44,7 +44,8 @@ class ObjectManager:
 
 
         self.objects.extend([self.sol, self.route2, self.sphere, self.cube, self.cube_item, self.kart])
-
+        self.time_jump = 0
+        self.time_no_jump = 0
 
     def camera(self):
         pos3 = np.array(self.kart.position[:3], dtype=np.float32)
@@ -67,5 +68,14 @@ class ObjectManager:
 
 
     def collision(self):
+        self.check_on_ground()
         self.collision_manager.apply_collision(self.kart, self.sol)
         self.collision_manager.apply_collision(self.kart, self.route2)
+
+    def check_on_ground(self):
+        if self.collision_manager.detect_collision_and_axe(self.kart, self.sol) == 'y':
+            self.kart.on_ground = True
+        elif self.collision_manager.detect_collision_and_axe(self.kart, self.route2) == 'y':
+            self.kart.on_ground = True
+        else:
+            self.kart.on_ground = False

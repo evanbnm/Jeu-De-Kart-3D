@@ -70,9 +70,7 @@ class Game(object):
             GL.glUniformMatrix4fv(loc, 1, GL.GL_FALSE, proj4)
         
     def init_data(self):
-
         self.objects_manager = ObjectManager(self.window, self.shaders)
-
         self.car = Car(self.objects_manager.kart)
 
     def run(self):
@@ -89,11 +87,10 @@ class Game(object):
             dt = now - last_time
             last_time = now
 
-            self.car.move(dt)
-            self.car.jetpack(dt)
-
             self.objects_manager.collision()
             self.objects_manager.render()
+
+            self.car.move(dt)
 
             # changement de buffer d'affichage pour éviter un effet de scintillement
             glfw.swap_buffers(self.window)
@@ -112,11 +109,13 @@ class Game(object):
             self.car.hitbox.position = np.array([0.0, 3.0, 0.0, 1.0])
             self.car.hitbox.angle = np.zeros(3) 
 
+        if key == glfw.KEY_SPACE and action == glfw.PRESS:
+            self.car.jump()
+
 
 def main():
     g = Game()
     g.run()
-    glfw.terminate()
 
 if __name__ == '__main__':
     main()
