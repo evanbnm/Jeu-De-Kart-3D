@@ -16,15 +16,16 @@ class Object3D:
         self.size = size
         self.window = window 
         self.transparent = transparent
+        self.color = None
 
-    def render(self, color=None, position=None, angle=None):
+    def render(self, position=None, angle=None):
         if position is not None:
             self.position = position
         if angle is not None:
             self.angle = angle
 
-        if color is None:
-            color = np.array([1.0, 1.0, 1.0, 1.0], dtype=np.float32)
+        if self.color is None:
+            self.color = np.array([1.0, 1.0, 1.0, 1.0], dtype=np.float32)
 
         if self.transparent:
             GL.glEnable(GL.GL_BLEND)
@@ -49,11 +50,13 @@ class Object3D:
         self.model_matrix = rot4 @ trans
 
         GL.glBindTexture(GL.GL_TEXTURE_2D, self.texture) 
+        GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_REPEAT)
+        GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_REPEAT)
 
         prog = GL.glGetIntegerv(GL.GL_CURRENT_PROGRAM)
 
         loc = GL.glGetUniformLocation(prog, "u_color")
-        GL.glUniform4fv(loc, 1, color)
+        GL.glUniform4fv(loc, 1, self.color)
 
         loc = GL.glGetUniformLocation(prog, "model")
         if loc == -1:
@@ -68,5 +71,19 @@ class Object3D:
         if self.transparent:
             GL.glDisable(GL.GL_BLEND)
             GL.glDepthMask(GL.GL_TRUE)
-        
+
+    def float(self):
+        t = glfw.get_time()
+        r = 0.1 + 0.9 * (0.5 + 0.5 * np.sin(t * 2.0))
+        g = 0.1 + 0.9 * (0.5 + 0.5 * np.sin(t * 1.5 + 2))
+        b = 0.1 + 0.9 * (0.5 + 0.5 * np.sin(t * 1.3 + 4))
+        a = 0.5  # transparence constante
+
+        self.color = np.array([r, g, b, a], dtype=np.float32)
+        y_offset = 0.2 * np.sin(2.0 * t)
+
+        angle = t % (2 * np.pi)
+        self.angle[1] = angle
+
+        self.position[1] = 2 + y_offset
 

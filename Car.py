@@ -9,6 +9,7 @@ class Car:
         self.rotation_speed = 2
         self.speed = 50
         self.jetpack_active = True
+        self.speed_norm = 1
 
     def move(self, dt):
         # Gestion des inputs
@@ -21,9 +22,9 @@ class Car:
         if glfw.get_key(window, glfw.KEY_S) == glfw.PRESS:
             velocity -= dir * self.speed * dt
         if glfw.get_key(window, glfw.KEY_A) == glfw.PRESS:
-            self.hitbox.angle[1] -= self.rotation_speed * dt
+            self.hitbox.angle[1] -= self.rotation_speed * dt * np.exp(-self.speed_norm**2/4000)
         if glfw.get_key(window, glfw.KEY_D) == glfw.PRESS:
-            self.hitbox.angle[1] += self.rotation_speed * dt
+            self.hitbox.angle[1] += self.rotation_speed * dt * np.exp(-self.speed_norm**2/4000)
 
         # Calcul de la vitesse horizontale projetée sur la nouvelle direction
         horizontal_velocity = np.array([velocity[0], 0.0, velocity[2], 0.0], dtype=np.float32)
@@ -41,10 +42,12 @@ class Car:
         # Mettre à jour la position
         self.hitbox.position += self.hitbox.velocity * dt
 
+        print(f"Position: {self.hitbox.position}, Angle: {self.hitbox.angle}")
+        self.speed_norm = np.linalg.norm(self.hitbox.velocity[:3])
+
     def jetpack(self, dt):
         # Implémentation du jetpack
         if self.jetpack_active:
-            print("Jetpack activé")
             # On vérifie si le cube ne touche pas le sol avant d'appliquer la poussée
             if self.hitbox.position[1] - self.hitbox.size[1] / 2 > 0.1:
                 if glfw.get_key(self.hitbox.window, glfw.KEY_SPACE) == glfw.PRESS:

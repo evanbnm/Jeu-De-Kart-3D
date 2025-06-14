@@ -1,6 +1,6 @@
 class CollisionManager:
     def __init__(self):
-        self.objects = []
+        pass
 
     def apply_collision(self, obj1, obj2):
         if self.detect_collision(obj1, obj2):
