@@ -2,14 +2,13 @@ import numpy as np
 
 length_sol = 200.0  # Longueur du sol (axe X)
 width_sol = 10.0    # Largeur du sol (axe Z)
-
 half_length = length_sol / 2.0
 half_width = width_sol / 2.0
 
-p0 = (-half_length, 0, -half_width) # Coin inférieur gauche
-p1 = (half_length, 0, -half_width)  # Coin inférieur droit
-p2 = (half_length, 0, half_width)   # Coin supérieur droit
-p3 = (-half_length, 0, half_width)  # Coin supérieur gauche
+p0 = (-half_width, 0, -half_length) # Coin inférieur gauche
+p1 = (half_width, 0, -half_length)  # Coin inférieur droit
+p2 = (half_width, 0, half_length)   # Coin supérieur droit
+p3 = (-half_width, 0, half_length)  # Coin supérieur gauche
 
 n0 = (0, 1, 0)
 n1 = (0, 1, 0)
