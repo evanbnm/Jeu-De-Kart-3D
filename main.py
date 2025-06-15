@@ -114,7 +114,19 @@ class Game(object):
         if key == glfw.KEY_SPACE and action == glfw.PRESS:
             self.car.jump()
 
-    
+        # change the skybox texture
+        if key == glfw.KEY_1 and action == glfw.PRESS:
+            self.objects_manager.change_skybox(1)
+
+        if key == glfw.KEY_2 and action == glfw.PRESS:
+            self.objects_manager.change_skybox(2)
+
+        if key == glfw.KEY_3 and action == glfw.PRESS:
+            self.objects_manager.change_skybox(3)
+
+        if key == glfw.KEY_4 and action == glfw.PRESS:
+            self.objects_manager.change_skybox(4)
+
 
 def main():
     g = Game()

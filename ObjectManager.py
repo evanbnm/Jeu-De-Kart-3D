@@ -69,9 +69,11 @@ class ObjectManager:
         ]
 
         # Choisir aléatoirement un ensemble de textures de skybox
-        skybox_faces = random.choice([skybox_faces1, skybox_faces2, skybox_faces3, skybox_faces4])
 
-        self.texture_skybox = tool.load_cubemap(skybox_faces)
+        self.texture_skybox1 = tool.load_cubemap(skybox_faces1)
+        self.texture_skybox2 = tool.load_cubemap(skybox_faces2)
+        self.texture_skybox3 = tool.load_cubemap(skybox_faces3)
+        self.texture_skybox4 = tool.load_cubemap(skybox_faces4)
 
         self.kart = create_kart(self.shaders[0], self.window)
 
@@ -79,7 +81,7 @@ class ObjectManager:
         self.vao_cube = tool.load_to_gpu(sommets_cube, index_cube)
         self.vao_skybox = tool.load_skybox_to_gpu(skybox_vertices)
 
-        self.skybox = Object3D(self.vao_skybox, np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[2], self.texture_skybox, 12*3, np.array([1000.0, 1000.0, 1000.0], dtype=np.float32), self.window, False, True)
+        self.skybox = Object3D(self.vao_skybox, np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[2], self.texture_skybox1, 12*3, np.array([1000.0, 1000.0, 1000.0], dtype=np.float32), self.window, False, True)
 
         self.sol = Object3D(self.vao_sol, np.array([0, 1, 0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([10, 0, 200], dtype=np.float32),self.window, False)
         self.route2 = Object3D(self.vao_sol, np.array([-95, 1, 105, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([200, 0, 10], dtype=np.float32),self.window, False)
@@ -126,6 +128,16 @@ class ObjectManager:
         self.skybox.render()
         # Réactive la profondeur après le rendu de la skybox
         GL.glDepthMask(GL.GL_TRUE)
+
+    def change_skybox(self, skybox_number):
+        if skybox_number == 1:
+            self.skybox.change_skybox_texture(self.texture_skybox1)
+        elif skybox_number == 2:
+            self.skybox.change_skybox_texture(self.texture_skybox2)
+        elif skybox_number == 3:
+            self.skybox.change_skybox_texture(self.texture_skybox3)
+        elif skybox_number == 4:
+            self.skybox.change_skybox_texture(self.texture_skybox4)
 
 
     def collision(self):

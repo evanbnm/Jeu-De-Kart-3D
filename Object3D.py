@@ -102,3 +102,9 @@ class Object3D:
 
         self.position[1] = 2 + y_offset
 
+    def change_skybox_texture(self, texture):
+        if self.skybox:
+            self.texture = texture
+            GL.glBindTexture(GL.GL_TEXTURE_CUBE_MAP, self.texture)
+
+
