@@ -88,6 +88,7 @@ class Game(object):
             now = glfw.get_time()
             dt = now - last_time
             last_time = now
+            print("dt = ", dt)
 
             self.objects_manager.collision()
             self.objects_manager.render()
