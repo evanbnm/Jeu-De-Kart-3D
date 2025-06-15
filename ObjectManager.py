@@ -40,6 +40,7 @@ class ObjectManager:
         "textures/skybox/nz.png"
         ]
 
+
         self.texture_skybox = tool.load_cubemap(skybox_faces)
 
         self.kart = create_kart(self.shaders[0], self.window)
