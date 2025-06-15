@@ -13,6 +13,7 @@ import pyrr
 
 
 import numpy as np
+import random
 
 class ObjectManager:
     def __init__(self,window, shaders):
@@ -31,15 +32,44 @@ class ObjectManager:
         self.texture_mystery = tool.load_texture('Textures/mystery3.png')
         self.texture_route = tool.load_texture('Textures/route.png')
 
-        skybox_faces = [
-        "textures/skybox/px.png",
-        "textures/skybox/nx.png",
-        "textures/skybox/py.png",
-        "textures/skybox/ny.png",
-        "textures/skybox/pz.png",
-        "textures/skybox/nz.png"
+        skybox_faces1 = [
+        "textures/skybox1/px.png",
+        "textures/skybox1/nx.png",
+        "textures/skybox1/py.png",
+        "textures/skybox1/ny.png",
+        "textures/skybox1/pz.png",
+        "textures/skybox1/nz.png"
         ]
 
+        skybox_faces2 = [
+        "textures/skybox2/px.png",
+        "textures/skybox2/nx.png",
+        "textures/skybox2/py.png",
+        "textures/skybox2/ny.png",
+        "textures/skybox2/pz.png",
+        "textures/skybox2/nz.png"
+        ]
+
+        skybox_faces3 = [
+        "textures/skybox3/px.png",
+        "textures/skybox3/nx.png",
+        "textures/skybox3/py.png",
+        "textures/skybox3/ny.png",
+        "textures/skybox3/pz.png",
+        "textures/skybox3/nz.png"
+        ]
+
+        skybox_faces4 = [
+        "textures/skybox4/px.png",
+        "textures/skybox4/nx.png",
+        "textures/skybox4/py.png",
+        "textures/skybox4/ny.png",
+        "textures/skybox4/pz.png",
+        "textures/skybox4/nz.png"
+        ]
+
+        # Choisir aléatoirement un ensemble de textures de skybox
+        skybox_faces = random.choice([skybox_faces1, skybox_faces2, skybox_faces3, skybox_faces4])
 
         self.texture_skybox = tool.load_cubemap(skybox_faces)
 
