@@ -31,8 +31,10 @@ class Object3D:
 
         if self.transparent:
             GL.glEnable(GL.GL_BLEND)
+            GL.glDepthFunc(GL.GL_LEQUAL)
             GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
             GL.glDepthMask(GL.GL_FALSE)
+            GL.glDisable(GL.GL_CULL_FACE)
         else:
             GL.glDisable(GL.GL_BLEND)
             GL.glDepthMask(GL.GL_TRUE)
@@ -85,6 +87,7 @@ class Object3D:
             # Réinitialiser l'état OpenGL
         if self.transparent:
             GL.glDisable(GL.GL_BLEND)
+            GL.glDepthFunc(GL.GL_LESS)
             GL.glDepthMask(GL.GL_TRUE)
 
     def float(self):

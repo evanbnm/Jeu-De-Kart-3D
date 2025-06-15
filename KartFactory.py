@@ -132,8 +132,8 @@ def create_kart(shader_program, window):
 
     # ----- CRÉATION DE L’OBJET 3D DU KART -----
     texture = tool.load_texture("textures/white.png")  # texture blanche par défaut
-    position = np.array([0.0, 3, 0.0, 1.0])         # position initiale du kart dans le monde
-    angle = np.zeros(3)                                 # aucune rotation au début
+    position = np.array([0.0, 3.0, -190.0, 1.0])         # position initiale du kart dans le monde
+    angle = np.array([0.0,0.0,0.0])                                # aucune rotation au début
     size = np.array([1.5, 0.6, 2.0])                     # taille utilisée pour les collisions
 
     return Object3D(vao, position, angle, shader_program, texture, len(indices), size, window, False)

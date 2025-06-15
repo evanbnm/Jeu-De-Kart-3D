@@ -6,6 +6,7 @@ from Basics.sol import generate_sol
 from Basics.cube import sommets_cube, index_cube
 from Basics.sphere import sommets_sphere, index_sphere
 from Basics.skybox import skybox_vertices
+from Basics.wall import generate_wall
 import OpenGL.GL as GL
 from CollisionManager import CollisionManager
 import glfw
@@ -77,22 +78,32 @@ class ObjectManager:
 
         self.kart = create_kart(self.shaders[0], self.window)
 
-        self.vao_sol = tool.load_to_gpu(*generate_sol(400.0, 20.0))
+        self.vao_route1 = tool.load_to_gpu(*generate_sol(400.0, 20.0))
+        self.vao_route2 = tool.load_to_gpu(*generate_sol(200.0, 20.0))
+
         self.vao_cube = tool.load_to_gpu(sommets_cube, index_cube)
         self.vao_skybox = tool.load_skybox_to_gpu(skybox_vertices)
 
+        self.vao_wall = tool.load_to_gpu(*generate_wall(20.0, 2.0, 1.0))
+
         self.skybox = Object3D(self.vao_skybox, np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[2], self.texture_skybox1, 12*3, np.array([1000.0, 1000.0, 1000.0], dtype=np.float32), self.window, False, True)
 
-        self.sol = Object3D(self.vao_sol, np.array([0, 1, 0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 400], dtype=np.float32),self.window, False)
-        self.route2 = Object3D(self.vao_sol, np.array([-190, 1, 210, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([400, 0, 20], dtype=np.float32),self.window, False)
-        self.route3 = Object3D(self.vao_sol, np.array([-190, 1, -210, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([400, 0, 20], dtype=np.float32),self.window, False)
-        self.route4 = Object3D(self.vao_sol, np.array([-380, 1, 0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 400], dtype=np.float32),self.window, False)
+        self.route1 = Object3D(self.vao_route1, np.array([0, 1, 0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 400], dtype=np.float32),self.window, False)
+        self.route2 = Object3D(self.vao_route2, np.array([0, 3, 300, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 200], dtype=np.float32),self.window, False)
+
+        self.route3 = Object3D(self.vao_route2, np.array([-90, 3, 410, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([200, 0, 20], dtype=np.float32),self.window, False)
+        self.route4 = Object3D(self.vao_route2, np.array([-200, 3, 310, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 200], dtype=np.float32),self.window, False)
+
 
         self.cube = Object3D(self.vao_cube, np.array([0.5, 2, -2, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_cube, len(index_cube)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32),self.window, False)
-        self.cube_item = Object3D(self.vao_cube, np.array([0.0, 2, -5.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture_mystery, len(index_cube)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32), self.window, True)
+        self.cube_item = Object3D(self.vao_cube, np.array([0.0, 3.0, -5.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture_mystery, len(index_cube)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32), self.window, True)
 
+        self.wall1 = Object3D(self.vao_wall, np.array([0, 2.0, 200, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, len(index_cube)*3, np.array([20, 2.0, 1.0], dtype=np.float32), self.window, False)
 
-        self.objects.extend([self.sol, self.route2, self.cube, self.cube_item, self.kart, self.route3, self.route4, self.skybox])
+        self.routes = [self.route1, self.wall1, self.route2, self.route3, self.route4]
+
+        self.objects.extend([self.cube_item, self.kart, self.skybox])
+        self.objects.extend(self.routes)
 
 
     def camera(self):
@@ -115,19 +126,27 @@ class ObjectManager:
 
     def render(self):
         self.camera()
+    
         # Rendu de la skybox
         self.skybox_render()
         # Rendu des objets
         self.cube_item.float()
         for obj in self.objects:
-            obj.render()
-    
+            if obj is not self.skybox and not obj.transparent:
+                obj.render()
+
+        for obj in self.objects:
+            if obj.transparent:
+                obj.render()
+        
+
     def skybox_render(self):
         # Désactive la profondeur pour le rendu de la skybox
         GL.glDepthMask(GL.GL_FALSE)
         self.skybox.render()
         # Réactive la profondeur après le rendu de la skybox
         GL.glDepthMask(GL.GL_TRUE)
+
 
     def change_skybox(self, skybox_number):
         if skybox_number == 1:
@@ -142,19 +161,13 @@ class ObjectManager:
 
     def collision(self):
         self.check_on_ground()
-        self.collision_manager.apply_collision(self.kart, self.sol)
-        self.collision_manager.apply_collision(self.kart, self.route2)
-        self.collision_manager.apply_collision(self.kart, self.route3)
-        self.collision_manager.apply_collision(self.kart, self.route4)
+        for route in self.routes:
+            self.collision_manager.apply_collision(self.kart, route)
+
 
     def check_on_ground(self):
-        if self.collision_manager.detect_collision_and_axe(self.kart, self.sol) == 'y':
-            self.kart.on_ground = True
-        elif self.collision_manager.detect_collision_and_axe(self.kart, self.route2) == 'y':
-            self.kart.on_ground = True
-        elif self.collision_manager.detect_collision_and_axe(self.kart, self.route3) == 'y':
-            self.kart.on_ground = True
-        elif self.collision_manager.detect_collision_and_axe(self.kart, self.route4) == 'y':
-            self.kart.on_ground = True
-        else:
+        for route in self.routes:
+            if self.collision_manager.detect_collision_and_axe(self.kart, route) == 'y':
+                self.kart.on_ground = True
+                return
             self.kart.on_ground = False

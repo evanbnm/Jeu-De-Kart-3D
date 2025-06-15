@@ -27,7 +27,10 @@ void main(void)
     vec4 texColor = texture(tex, vUV);
     vec4 baseColor = vec4(vColor, 1.0) * texColor * u_color;
 
+
     float lighting = ambiant + diffuse;
+
+
     vec3 rgb = baseColor.rgb * lighting + specular * vec3(1.0);
     float alpha = baseColor.a;  // préserve l'alpha combiné
 

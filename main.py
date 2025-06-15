@@ -109,7 +109,7 @@ class Game(object):
         if key == glfw.KEY_R and action == glfw.PRESS:
             # Reset the car position and velocity
             self.car.hitbox.velocity = np.array([0.0, 0.0, 0.0, 1.0])
-            self.car.hitbox.position = np.array([0.0, 3.0, 0.0, 1.0])
+            self.car.hitbox.position = np.array([0.0, 3.0, -190.0, 1.0])
             self.car.hitbox.angle = np.zeros(3) 
 
         if key == glfw.KEY_SPACE and action == glfw.PRESS:
