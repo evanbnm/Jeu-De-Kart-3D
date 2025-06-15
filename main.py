@@ -93,6 +93,7 @@ class Game(object):
             self.objects_manager.render()
 
             self.car.move(dt)
+            print("Car position:", self.car.hitbox.position[:3])
 
             # changement de buffer d'affichage pour éviter un effet de scintillement
             glfw.swap_buffers(self.window)
