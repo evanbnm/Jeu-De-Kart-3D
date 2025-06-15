@@ -1,6 +1,6 @@
 import numpy as np
 
-def generate_sphere(radius=1.0, lat_segments=16, lon_segments=32):
+def generate_sphere(radius=1000, lat_segments=90, lon_segments=180):
     vertices = []
     indices = []
 
@@ -31,8 +31,8 @@ def generate_sphere(radius=1.0, lat_segments=16, lon_segments=32):
             a = i * (lon_segments + 1) + j
             b = a + lon_segments + 1
 
-            indices.append([a, b, a + 1])
-            indices.append([a + 1, b, b + 1])
+            indices.append([a, a + 1, b])
+            indices.append([a + 1, b + 1, b])
 
     return {
         'interlaced': np.array(vertices, dtype=np.float32),

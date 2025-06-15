@@ -46,7 +46,7 @@ def load_texture(filename):
     if not os.path.exists(filename):
         print(f'{25 * "-"}\nError reading file:\n{filename}\n{25 * "-"}')
 
-    im = Image.open(filename).transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGBA')
+    im = Image.open(filename).convert('RGBA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
     texture_id = GL.glGenTextures(1)
 
     # sélection de la texture courante à partir de son identifiant
@@ -99,3 +99,34 @@ def load_to_gpu(sommets, index):
     GL.glBufferData(GL.GL_ELEMENT_ARRAY_BUFFER,index,GL.GL_STATIC_DRAW)
 
     return vao
+
+def load_skybox_to_gpu(skybox_vertices):
+    vao = GL.glGenVertexArrays(1)
+    GL.glBindVertexArray(vao)
+
+    vbo = GL.glGenBuffers(1)
+    GL.glBindBuffer(GL.GL_ARRAY_BUFFER, vbo)
+    GL.glBufferData(GL.GL_ARRAY_BUFFER, skybox_vertices.nbytes, skybox_vertices, GL.GL_STATIC_DRAW)
+
+    GL.glEnableVertexAttribArray(0)
+    GL.glVertexAttribPointer(0, 3, GL.GL_FLOAT, GL.GL_FALSE, 3 * sizeof(c_float), c_void_p(0))
+
+    return vao
+
+def load_cubemap(faces):
+    textureID = GL.glGenTextures(1)
+    GL.glBindTexture(GL.GL_TEXTURE_CUBE_MAP, textureID)
+
+    for i, face in enumerate(faces):
+        image = Image.open(face)
+        img_data = np.array(image.convert("RGB"), np.uint8)
+        GL.glTexImage2D(GL.GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL.GL_RGB,
+                        image.width, image.height, 0, GL.GL_RGB, GL.GL_UNSIGNED_BYTE, img_data)
+
+    GL.glTexParameteri(GL.GL_TEXTURE_CUBE_MAP, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR)
+    GL.glTexParameteri(GL.GL_TEXTURE_CUBE_MAP, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
+    GL.glTexParameteri(GL.GL_TEXTURE_CUBE_MAP, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE)
+    GL.glTexParameteri(GL.GL_TEXTURE_CUBE_MAP, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE)
+    GL.glTexParameteri(GL.GL_TEXTURE_CUBE_MAP, GL.GL_TEXTURE_WRAP_R, GL.GL_CLAMP_TO_EDGE)
+
+    return textureID

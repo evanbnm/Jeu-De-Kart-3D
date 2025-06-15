@@ -3,7 +3,7 @@ import OpenGL.GL as GL
 import pyrr
 import glfw
 class Object3D:
-    def __init__(self, vao, position, angle, shader_program, texture, nb_sommets, size, window, transparent):
+    def __init__(self, vao, position, angle, shader_program, texture, nb_sommets, size, window, transparent, skybox=False):
         self.vao = vao
         self.model_matrix = None
         self.angle = angle  
@@ -16,6 +16,7 @@ class Object3D:
         self.size = size
         self.window = window 
         self.transparent = transparent
+        self.skybox = skybox
         self.color = None
         self.on_ground = False  # Indique si l'objet est au sol
 
@@ -38,21 +39,29 @@ class Object3D:
 
         GL.glUseProgram(self.shader_program)
 
-        rot4x = pyrr.matrix44.create_from_x_rotation(self.angle[0])
-        rot4y = pyrr.matrix44.create_from_y_rotation(self.angle[1])
-        rot4z = pyrr.matrix44.create_from_z_rotation(self.angle[2])
-        rot4 = pyrr.matrix44.multiply(rot4x,rot4y)
-        rot4 = pyrr.matrix44.multiply(rot4, rot4z)
+        if self.skybox:
+            self.model_matrix = pyrr.matrix44.create_identity(dtype=np.float32)
 
-        self.dir = pyrr.matrix44.apply_to_vector(rot4, np.array([0.0, 0.0, 1.0, 0.0], dtype=np.float32))
+        else:
+            rot4x = pyrr.matrix44.create_from_x_rotation(self.angle[0])
+            rot4y = pyrr.matrix44.create_from_y_rotation(self.angle[1])
+            rot4z = pyrr.matrix44.create_from_z_rotation(self.angle[2])
+            rot4 = pyrr.matrix44.multiply(rot4x,rot4y)
+            rot4 = pyrr.matrix44.multiply(rot4, rot4z)
 
-        trans = pyrr.matrix44.create_from_translation(self.position)
+            self.dir = pyrr.matrix44.apply_to_vector(rot4, np.array([0.0, 0.0, 1.0, 0.0], dtype=np.float32))
 
-        self.model_matrix = rot4 @ trans
+            trans = pyrr.matrix44.create_from_translation(self.position)
 
-        GL.glBindTexture(GL.GL_TEXTURE_2D, self.texture) 
-        GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_REPEAT)
-        GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_REPEAT)
+            self.model_matrix = rot4 @ trans
+
+        if not self.skybox:
+            GL.glBindTexture(GL.GL_TEXTURE_2D, self.texture)
+            GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_REPEAT)
+            GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_REPEAT)
+
+        if self.skybox:
+            GL.glBindTexture(GL.GL_TEXTURE_CUBE_MAP, self.texture)
 
         prog = GL.glGetIntegerv(GL.GL_CURRENT_PROGRAM)
 
@@ -61,12 +70,17 @@ class Object3D:
 
         loc = GL.glGetUniformLocation(prog, "model")
         if loc == -1:
-            print("Uniform 'model' not found in shader program.")
-            return
+            pass
+            #print("Uniform 'model' not found in shader program.")
         GL.glUniformMatrix4fv(loc, 1, GL.GL_FALSE, self.model_matrix)
 
         GL.glBindVertexArray(self.vao)
-        GL.glDrawElements(GL.GL_TRIANGLES, self.nb_sommets, GL.GL_UNSIGNED_INT, None)
+        if self.skybox:
+            GL.glDepthFunc(GL.GL_LEQUAL)  # La skybox doit passer le test de profondeur à l'infini
+            GL.glDrawArrays(GL.GL_TRIANGLES, 0, 36)
+            GL.glDepthFunc(GL.GL_LESS)    # Restaure le comportement normal
+        else:
+            GL.glDrawElements(GL.GL_TRIANGLES, self.nb_sommets, GL.GL_UNSIGNED_INT, None)
 
             # Réinitialiser l'état OpenGL
         if self.transparent:

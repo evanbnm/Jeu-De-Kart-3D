@@ -5,6 +5,7 @@ import glfw
 import numpy as np
 import pyrr
 from ctypes import *
+import random
 
 import tool
 from Basics.sol import generate_sol
@@ -58,7 +59,8 @@ class Game(object):
     def init_programs(self):
         self.program_mystery = tool.create_program_from_file('Shaders/mystery.vert', 'Shaders/mystery.frag')
         self.program = tool.create_program_from_file('Shaders/phong.vert', 'Shaders/phong.frag')
-        self.shaders = [self.program, self.program_mystery]
+        self.program_skybox = tool.create_program_from_file('Shaders/skybox.vert', 'Shaders/skybox.frag')
+        self.shaders = [self.program, self.program_mystery, self.program_skybox]
         GL.glUseProgram(self.program)
 
         proj4 = pyrr.matrix44.create_perspective_projection_matrix(50, self.screen_size[0] / self.screen_size[1] , 0.5, 1000)
@@ -112,6 +114,7 @@ class Game(object):
         if key == glfw.KEY_SPACE and action == glfw.PRESS:
             self.car.jump()
 
+    
 
 def main():
     g = Game()
