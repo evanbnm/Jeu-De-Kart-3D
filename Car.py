@@ -35,8 +35,10 @@ class Car:
         v   = self.hitbox.velocity
 
         # ---- Entrées clavier ----
-        if glfw.get_key(win, glfw.KEY_W) == glfw.PRESS: v += d * self.speed * dt
-        if glfw.get_key(win, glfw.KEY_S) == glfw.PRESS: v -= d * self.speed * dt
+        if glfw.get_key(win, glfw.KEY_W) == glfw.PRESS: 
+            v += d * self.speed * dt
+        if glfw.get_key(win, glfw.KEY_RIGHT_SHIFT) == glfw.PRESS or glfw.get_key(win, glfw.KEY_S) == glfw.PRESS: 
+            v -= d * self.speed * dt
         if glfw.get_key(win, glfw.KEY_A) == glfw.PRESS:
             self.hitbox.angle[1] -= self.rotation_speed * dt * np.exp(-self.speed_norm**2 / 4000)
         if glfw.get_key(win, glfw.KEY_D) == glfw.PRESS:
