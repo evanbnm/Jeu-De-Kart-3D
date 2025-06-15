@@ -80,6 +80,7 @@ class ObjectManager:
 
         self.vao_route1 = tool.load_to_gpu(*generate_sol(400.0, 20.0))
         self.vao_route2 = tool.load_to_gpu(*generate_sol(200.0, 20.0))
+        self.vao_route3 = tool.load_to_gpu(*generate_sol(100.0, 20.0))
 
         self.vao_cube = tool.load_to_gpu(sommets_cube, index_cube)
         self.vao_skybox = tool.load_skybox_to_gpu(skybox_vertices)
@@ -92,15 +93,17 @@ class ObjectManager:
         self.route2 = Object3D(self.vao_route2, np.array([0, 3, 300, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 200], dtype=np.float32),self.window, False)
 
         self.route3 = Object3D(self.vao_route2, np.array([-90, 3, 410, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([200, 0, 20], dtype=np.float32),self.window, False)
-        self.route4 = Object3D(self.vao_route2, np.array([-200, 3, 310, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 200], dtype=np.float32),self.window, False)
+        self.route4 = Object3D(self.vao_route3, np.array([-200, 3, 370, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
+        self.route5 = Object3D(self.vao_route2, np.array([-290, 3, 310, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([200, 0, 20], dtype=np.float32),self.window, False)
+        self.route6 = Object3D(self.vao_route3, np.array([-440, 5, 310, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
 
 
         self.cube = Object3D(self.vao_cube, np.array([0.5, 2, -2, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_cube, len(index_cube)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32),self.window, False)
         self.cube_item = Object3D(self.vao_cube, np.array([0.0, 3.0, -5.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture_mystery, len(index_cube)*3, np.array([1.0, 1.0, 1.0], dtype=np.float32), self.window, True)
 
-        self.wall1 = Object3D(self.vao_wall, np.array([0, 2.0, 200, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, len(index_cube)*3, np.array([20, 2.0, 1.0], dtype=np.float32), self.window, False)
-
-        self.routes = [self.route1, self.wall1, self.route2, self.route3, self.route4]
+        self.wall1 = Object3D(self.vao_wall, np.array([0, 1.99, 200, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, len(index_cube)*3, np.array([20.0, 2.0, 1.0], dtype=np.float32), self.window, False)
+        self.wall2 = Object3D(self.vao_wall, np.array([-390, 3.99, 310, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, len(index_cube)*3, np.array([1.0, 2.0, 20.0], dtype=np.float32), self.window, False)
+        self.routes = [self.route1, self.wall1, self.route2, self.route3, self.route4, self.route5, self.wall2, self.route6]
 
         self.objects.extend([self.cube_item, self.kart, self.skybox])
         self.objects.extend(self.routes)
