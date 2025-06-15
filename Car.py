@@ -8,7 +8,7 @@ class Car:
         self.hitbox = hitbox
 
         # Physique de base
-        self.friction = 0.995
+        self.friction = 0.7
         self.gravity  = np.array([0.0, -9.81, 0.0, 0.0], dtype=np.float32)
         self.rotation_speed = 2
         self.speed = 50
@@ -44,7 +44,7 @@ class Car:
 
         # ---- Physique basique ----
         horiz = np.array([v[0], 0, v[2], 0], dtype=np.float32)
-        horiz = d * np.dot(horiz[:3], d[:3]) * self.friction
+        horiz = d * np.dot(horiz[:3], d[:3]) * self.friction ** dt 
         vert  = np.array([0, v[1], 0, 0], dtype=np.float32) + self.gravity * dt
         self.hitbox.velocity = horiz + vert
         self.hitbox.position += self.hitbox.velocity * dt
