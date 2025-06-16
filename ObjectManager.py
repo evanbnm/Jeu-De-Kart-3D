@@ -32,6 +32,7 @@ class ObjectManager:
         self.texture_diamond = tool.load_texture('Textures/diamond.png')
         self.texture_mystery = tool.load_texture('Textures/mystery3.png')
         self.texture_route = tool.load_texture('Textures/route.png')
+        self.texture_wall = tool.load_texture('Textures/wall.jpg')
 
         skybox_faces1 = [
         "textures/skybox1/px.png",

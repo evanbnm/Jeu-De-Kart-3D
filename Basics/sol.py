@@ -21,8 +21,8 @@ def generate_sol(length_sol, width_sol):
 
     uv0 = (0, 0)
     uv1 = (1, 0)
-    uv2 = (1, 30)
-    uv3 = (0, 30)
+    uv2 = (1, length_sol / 10)
+    uv3 = (0, length_sol / 10)
 
     sommets_sol = np.array([
         *p0, *n0, *c0, *uv0,
