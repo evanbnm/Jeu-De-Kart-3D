@@ -6,6 +6,8 @@ import numpy as np
 import pyrr
 from ctypes import *
 import random
+import pygame
+
 
 import tool
 from Basics.sol import generate_sol
@@ -22,6 +24,7 @@ class Game(object):
     """ fenêtre GLFW avec openGL """
     def __init__(self):
         self.window = self.init_window()
+        pygame.mixer.init()
         self.init_context()
         self.init_programs()
         self.init_data()
@@ -93,7 +96,7 @@ class Game(object):
             self.objects_manager.render()
 
             self.car.move(dt)
-            print("Car position:", self.car.hitbox.position[:3])
+            #print("Car position:", self.car.hitbox.position[:3])
 
             # changement de buffer d'affichage pour éviter un effet de scintillement
             glfw.swap_buffers(self.window)

@@ -1,6 +1,7 @@
 import numpy as np
 import glfw
 from collections import deque
+import pygame
 
 class Car:
     def __init__(self, hitbox):
@@ -22,6 +23,23 @@ class Car:
         self.is_respawning = False
         self.respawn_t   = 0.0
         self.respawn_dur = 1.5            # temps d'animation de respawn
+
+        # Audio
+        self.moteur_channel = pygame.mixer.Channel(0)
+        self.moteur_sounds = {}
+        pitch = 0.35
+        while pitch <= 2.00:
+            pitch_str = f"{pitch:.2f}".replace('.', 'p')
+            filename = f"Sounds/moteur_pitch/moteur_{pitch_str}x.wav"
+            self.moteur_sounds[round(pitch, 2)] = pygame.mixer.Sound(filename)
+            pitch += 0.01
+            pitch = round(pitch, 2)  # Pour éviter les erreurs d'arrondi flottant
+
+        self.current_pitch = 1.0  # pitch de base
+        self.play_engine_sound()
+
+
+
 
     # ------------------------------------------------------------------
     def move(self, dt):
@@ -50,7 +68,13 @@ class Car:
         vert  = np.array([0, v[1], 0, 0], dtype=np.float32) + self.gravity * dt
         self.hitbox.velocity = horiz + vert
         self.hitbox.position += self.hitbox.velocity * dt
-        self.speed_norm = np.linalg.norm(self.hitbox.velocity[:3])
+        self.speed_norm = np.linalg.norm([self.hitbox.velocity[0], self.hitbox.velocity[2]])
+        print("Speed norm:", self.speed_norm)
+
+        speed_0_1 = self.speed_norm / 130
+        # Audio moteur
+        pitch = self.vitesse_to_pitch(speed_0_1)
+        self.update_engine_pitch(pitch)
 
         # ---- Buffer de positions au sol ----
         if self.hitbox.on_ground:
@@ -103,7 +127,6 @@ class Car:
             self.ground_buffer.clear()  # réinitialise l’historique
 
     # ------------------------------------------------------------------
-    # jump / jetpack inchangés (ajoute-les si tu en as besoin)
 
 
     def jump(self):
@@ -116,3 +139,24 @@ class Car:
             if self.hitbox.position[1] - self.hitbox.size[1] / 2 > 0.1:
                 if glfw.get_key(self.hitbox.window, glfw.KEY_SPACE) == glfw.PRESS:
                     self.hitbox.velocity[1] += 20 * dt
+
+    def play_engine_sound(self):
+            """Lance le son moteur correspondant au pitch actuel."""
+            sound = self.moteur_sounds.get(round(self.current_pitch, 2))
+            if sound:
+                self.moteur_channel.play(sound, loops=-1)
+
+    def update_engine_pitch(self, new_pitch):
+        """Met à jour le son moteur selon le nouveau pitch."""
+        new_pitch = max(0.35, min(2.0, new_pitch))  # clamp dans l'intervalle
+        rounded_pitch = round(new_pitch, 2)
+        if rounded_pitch != round(self.current_pitch, 2):
+            self.current_pitch = rounded_pitch
+            self.play_engine_sound()
+
+    def vitesse_to_pitch(self, vitesse_norm):
+        """
+        Convertit une vitesse normalisée (0–1) en pitch moteur (0.35–2.0) avec moins de sensibilité au début.
+        """
+        pitch = 0.35 + (2.0 - 0.35) * (vitesse_norm ** 0.6)
+        return round(min(pitch, 2.0), 2)

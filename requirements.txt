@@ -3,3 +3,4 @@ pyrr
 pillow
 numpy
 glfw
+pygame
