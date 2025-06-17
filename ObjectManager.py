@@ -85,7 +85,7 @@ class ObjectManager:
         self.vao_mystery = tool.load_to_gpu(sommets_mystery, index_mystery)
         self.vao_skybox = tool.load_skybox_to_gpu(skybox_vertices)
 
-        self.vao_wall = tool.load_to_gpu(*generate_wall(20.0, 10.0, 50.0))
+        self.vao_wall = tool.load_to_gpu(*generate_wall(20.0, 2.0, 1.0))
 
         self.vao_finish_line = tool.load_to_gpu(*generate_wall(20.0, 5.0, 2.0))
 
@@ -116,6 +116,8 @@ class ObjectManager:
         self.route21 = Object3D(self.vao_route3, np.array([20, 1, -310, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
         self.route22 = Object3D(self.vao_route3, np.array([80, 1, -270, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
         self.route23 = Object3D(self.vao_route3, np.array([40, 1, -210, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
+        
+        self.routes = [self.route1, self.route2, self.route3, self.route4, self.route5, self.route6, self.route7, self.route8, self.route9, self.route10, self.route11, self.route12, self.route13, self.route14, self.route15, self.route16, self.route17, self.route18, self.route19, self.route20, self.route21, self.route22, self.route23]
 
         self.cube_item1 = Object3D(self.vao_mystery, np.array([0.0, 1.0, 100.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture_mystery, len(index_mystery)*3, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, True)
         self.cube_item2 = Object3D(self.vao_mystery, np.array([-300.0, 3.0, 310.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture_mystery, len(index_mystery)*3, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, True)
@@ -125,14 +127,16 @@ class ObjectManager:
 
         self.finish_line = Object3D(self.vao_finish_line, np.array([0, 3.49, 0, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[1], self.texture_line, 12*3, np.array([20.0, 5.0, 2.0], dtype=np.float32), self.window, True)
         self.finish_line.change_color(np.array([1.0, 1.0, 1.0, 0.5], dtype=np.float32)) 
-        self.wall1 = Object3D(self.vao_wall, np.array([0, -2.01, 225, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([20.0, 10.0, 50.0], dtype=np.float32), self.window, False)
-        self.wall2 = Object3D(self.vao_wall, np.array([-390, 3.99, 310, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([50.0, 2.0, 20.0], dtype=np.float32), self.window, False)
-        self.wall3 = Object3D(self.vao_wall, np.array([-290, 1.99, -390, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([50.0, 2.0, 20.0], dtype=np.float32), self.window, False)
-        self.wall4 = Object3D(self.vao_wall, np.array([-400, 3.99, -480, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([20.0, 2.0, 50.0], dtype=np.float32), self.window, False)
-        self.routes = [self.route1, self.wall1, self.route2, self.route3, self.route4, self.route5, self.wall2, self.route6, self.route7, self.route8, self.route9, self.route10, self.route11, self.route12, self.wall3, self.route13, self.route14, self.wall4, self.route15, self.route16, self.route17, self.route18, self.route19, self.route20, self.route21, self.route22, self.route23]
+        self.wall1 = Object3D(self.vao_wall, np.array([0, 1.99, 200, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([20.0, 2.0, 1.0], dtype=np.float32), self.window, False)
+        self.wall2 = Object3D(self.vao_wall, np.array([-390, 3.99, 310, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([1.0, 2.0, 20.0], dtype=np.float32), self.window, False)
+        self.wall3 = Object3D(self.vao_wall, np.array([-290, 1.99, -390, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([1.0, 2.0, 20.0], dtype=np.float32), self.window, False)
+        self.wall4 = Object3D(self.vao_wall, np.array([-400, 3.99, -480, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([20.0, 2.0, 1.0], dtype=np.float32), self.window, False)
+
+        self.walls = [self.wall1, self.wall2, self.wall3, self.wall4]
 
         self.objects.extend([self.kart, self.skybox])
         self.objects.extend(self.routes)
+        self.objects.extend(self.walls)
         self.objects.extend([self.finish_line])
 
     def send_car(self, car):
@@ -198,6 +202,12 @@ class ObjectManager:
         self.check_on_ground()
         for route in self.routes:
             self.collision_manager.apply_collision(self.kart, route)
+
+        for wall in self.walls:
+            if wall.angle[1] == 0.0:
+                self.collision_manager.apply_collision(self.kart, wall, axe='x')
+            if wall.angle[1] == np.pi/2:
+                self.collision_manager.apply_collision(self.kart, wall, axe='z')
 
         self.check_mystery_cube_collision()
 

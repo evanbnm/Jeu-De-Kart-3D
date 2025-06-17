@@ -2,10 +2,16 @@ class CollisionManager:
     def __init__(self):
         pass
 
-    def apply_collision(self, obj1, obj2):
-        axe = self.detect_collision_and_axe(obj1, obj2)
-        self.handle_collision(obj1, obj2, axe)
+    def apply_collision(self, obj1, obj2, axe=None):
+        if axe is None:
+            axe = self.detect_collision_and_axe(obj1, obj2)
+            self.handle_collision(obj1, obj2, axe)
+        else:
+            if self.detect_collision(obj1, obj2):
+                self.handle_collision(obj1, obj2, axe)
 
+                
+        
     def detect_collision(self, obj1, obj2):
          # Calcul des coins min/max à partir du centre
         min1 = [obj1.position[i] - obj1.size[i] / 2 for i in range(3)]
@@ -61,5 +67,6 @@ class CollisionManager:
         if self.detect_collision(obj1, obj2):
             axe = self.detect_axe_collision(obj1, obj2)
             return axe
+        
         
     
