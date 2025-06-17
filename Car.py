@@ -115,6 +115,7 @@ class Car:
 
     # ------------------------------------------------------------------
     def update_respawn(self, dt):
+        self.moteur_channel.stop()  # Stoppe le son moteur pendant le respawn
         self.respawn_t += dt
         alpha = min(self.respawn_t / self.respawn_dur, 1.0)
         self.hitbox.position = (1 - alpha) * self.start_pos + alpha * self.end_pos
@@ -144,7 +145,8 @@ class Car:
             """Lance le son moteur correspondant au pitch actuel."""
             sound = self.moteur_sounds.get(round(self.current_pitch, 2))
             if sound:
-                self.moteur_channel.play(sound, loops=-1)
+                if not self.is_respawning:
+                    self.moteur_channel.play(sound, loops=-1)
 
     def update_engine_pitch(self, new_pitch):
         """Met à jour le son moteur selon le nouveau pitch."""
