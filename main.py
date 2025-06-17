@@ -77,6 +77,7 @@ class Game(object):
     def init_data(self):
         self.objects_manager = ObjectManager(self.window, self.shaders)
         self.car = Car(self.objects_manager.kart)
+        self.objects_manager.send_car(self.car)
 
     def run(self):
         # boucle d'affichage
@@ -113,6 +114,11 @@ class Game(object):
             # Reset the car position and velocity
             self.car.hitbox.velocity = np.array([0.0, 0.0, 0.0, 1.0])
             self.car.hitbox.position = np.array([0.0, 3.0, -190.0, 1.0])
+            self.car.hitbox.angle = np.zeros(3) 
+
+        if key == glfw.KEY_T and action == glfw.PRESS:
+            self.car.hitbox.velocity = np.array([0.0, 0.0, 0.0, 1.0])
+            self.car.hitbox.position = np.array([-260.0, 2.0, -390.0, 1])
             self.car.hitbox.angle = np.zeros(3) 
 
         if key == glfw.KEY_SPACE and action == glfw.PRESS:

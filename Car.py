@@ -14,6 +14,7 @@ class Car:
         self.rotation_speed = 2
         self.speed = 50
         self.speed_norm = 1
+        self.jump_activate = False
 
         # Buffers & timers
         self.ground_buffer = deque()      # [(pos, age)]
@@ -69,7 +70,7 @@ class Car:
         self.hitbox.velocity = horiz + vert
         self.hitbox.position += self.hitbox.velocity * dt
         self.speed_norm = np.linalg.norm([self.hitbox.velocity[0], self.hitbox.velocity[2]])
-        print("Speed norm:", self.speed_norm)
+        print("Position:", self.hitbox.position[:3])
 
         speed_0_1 = self.speed_norm / 130
         # Audio moteur
@@ -131,15 +132,13 @@ class Car:
 
 
     def jump(self):
-        if self.hitbox.on_ground:
-            self.hitbox.position[1] += 0.01
-            self.hitbox.velocity[1] += 7
+        """Fait sauter la voiture si elle est au sol."""
+        if self.jump_activate:
+            if self.hitbox.on_ground:
+                self.hitbox.position[1] += 0.01
+                self.hitbox.velocity[1] += 7
+                self.jump_activate = False  
 
-    def jetpack(self, dt):
-        if self.jetpack_active:
-            if self.hitbox.position[1] - self.hitbox.size[1] / 2 > 0.1:
-                if glfw.get_key(self.hitbox.window, glfw.KEY_SPACE) == glfw.PRESS:
-                    self.hitbox.velocity[1] += 20 * dt
 
     def play_engine_sound(self):
             """Lance le son moteur correspondant au pitch actuel."""

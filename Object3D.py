@@ -8,6 +8,7 @@ class Object3D:
         self.model_matrix = None
         self.angle = angle  
         self.position = position
+        self.y = position[1] + size[1] / 2.0 + 0.2 # Pour pas que le mystery cube passe sous le sol 
         self.velocity = np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32)
         self.shader_program = shader_program
         self.texture = texture  
@@ -19,6 +20,7 @@ class Object3D:
         self.skybox = skybox
         self.color = None
         self.on_ground = False  # Indique si l'objet est au sol
+        self.timer = None
 
     def render(self, position=None, angle=None):
         if position is not None:
@@ -103,7 +105,11 @@ class Object3D:
         angle = t % (2 * np.pi)
         self.angle[1] = angle
 
-        self.position[1] = 2 + y_offset
+        self.position[1] = self.y + y_offset
+    
+    def change_color(self, color):
+        self.color = color
+
 
     def change_skybox_texture(self, texture):
         if self.skybox:

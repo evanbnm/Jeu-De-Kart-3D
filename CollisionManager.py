@@ -61,3 +61,5 @@ class CollisionManager:
         if self.detect_collision(obj1, obj2):
             axe = self.detect_axe_collision(obj1, obj2)
             return axe
+        
+    
