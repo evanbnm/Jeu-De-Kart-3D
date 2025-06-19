@@ -77,26 +77,8 @@ class Car:
         pitch = self.vitesse_to_pitch(speed_0_1)
         self.update_engine_pitch(pitch)
 
-        # ---- Buffer de positions au sol ----
-        if self.hitbox.on_ground:
-            self.fall_timer = 0.0
-            # Ajoute la position avec un âge = 0
-            self.ground_buffer.append((self.hitbox.position.copy(), 0.0))
-        else:
-            self.fall_timer += dt
+        self.detect_respawn(dt)
 
-        # Met à jour l’âge de chaque entrée
-        for i in range(len(self.ground_buffer)):
-            pos, age = self.ground_buffer[i]
-            self.ground_buffer[i] = (pos, age + dt)
-
-        # Supprime les entrées > mémoire
-        while self.ground_buffer and self.ground_buffer[0][1] > self.ground_memory_duration:
-            self.ground_buffer.popleft()
-
-        # ---- Déclenchement du respawn ----
-        if self.fall_timer > self.fall_limit:
-            self.start_respawn()
 
     # ------------------------------------------------------------------
     def start_respawn(self):
@@ -129,6 +111,27 @@ class Car:
             self.ground_buffer.clear()  # réinitialise l’historique
 
     # ------------------------------------------------------------------
+
+    def detect_respawn(self,dt):
+        if self.hitbox.on_ground:
+            self.fall_timer = 0.0
+            # Ajoute la position avec un âge = 0
+            self.ground_buffer.append((self.hitbox.position.copy(), 0.0))
+        else:
+            self.fall_timer += dt
+
+        # Met à jour l’âge de chaque entrée
+        for i in range(len(self.ground_buffer)):
+            pos, age = self.ground_buffer[i]
+            self.ground_buffer[i] = (pos, age + dt)
+
+        # Supprime les entrées > mémoire
+        while self.ground_buffer and self.ground_buffer[0][1] > self.ground_memory_duration:
+            self.ground_buffer.popleft()
+
+        # ---- Déclenchement du respawn ----
+        if self.fall_timer > self.fall_limit:
+            self.start_respawn()
 
 
     def jump(self):

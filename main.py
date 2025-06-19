@@ -10,13 +10,6 @@ import pygame
 
 
 import tool
-from Basics.sol import generate_sol
-from Basics.cube import sommets_cube, index_cube
-from Basics.sphere import sommets_sphere, index_sphere
-from KartFactory import create_kart  
-
-from Object3D import Object3D
-from CollisionManager import CollisionManager
 from Car import Car
 from ObjectManager import ObjectManager
 
