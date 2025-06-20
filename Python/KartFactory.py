@@ -1,6 +1,6 @@
 import numpy as np
-from Object3D import Object3D
-import tool
+from Python.Object3D import Object3D
+import Python.tool as tool
 from Basics.cube import sommets_cube, index_cube
 
 def generate_transformed_cube(position, scale, color, base_cube, base_index, index_offset):

@@ -1,4 +1,4 @@
-from Game import Game
+from Python.Game import Game
 
 def main():
     g = Game()

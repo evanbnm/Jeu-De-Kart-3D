@@ -1,13 +1,13 @@
-import tool
-from KartFactory import create_kart
-from Object3D import Object3D
+import Python.tool as tool
+from Python.KartFactory import create_kart
+from Python.Object3D import Object3D
 from Basics.sol import generate_sol
 from Basics.mystery import sommets_mystery, index_mystery
 from Basics.skybox import skybox_vertices
 from Basics.wall import generate_wall
 import OpenGL.GL as GL
-from CollisionManager import CollisionManager
-from TextureManager import TextureManager
+from Python.CollisionManager import CollisionManager
+from Python.TextureManager import TextureManager
 import glfw
 import pyrr
 import numpy as np

@@ -8,9 +8,9 @@ from ctypes import *
 import pygame
 
 
-import tool
-from Car import Car
-from ObjectManager import ObjectManager
+import Python.tool as tool
+from Python.Car import Car
+from Python.ObjectManager import ObjectManager
 
 class Game(object):
     """ fenêtre GLFW avec openGL """
