@@ -15,6 +15,7 @@ class Car:
         self.speed = 50
         self.speed_norm = 1
         self.jump_activate = False
+        self.keybinds_activate = False
 
         # Buffers & timers
         self.ground_buffer = deque()      # [(pos, age)]
@@ -37,7 +38,6 @@ class Car:
             pitch = round(pitch, 2)  # Pour éviter les erreurs d'arrondi flottant
 
         self.current_pitch = 1.0  # pitch de base
-        self.play_engine_sound()
 
 
 
@@ -52,6 +52,9 @@ class Car:
         win = self.hitbox.window
         d   = self.hitbox.dir
         v   = self.hitbox.velocity
+
+        if not self.keybinds_activate:
+            return
 
         # ---- Entrées clavier ----
         if glfw.get_key(win, glfw.KEY_W) == glfw.PRESS: 
@@ -70,7 +73,7 @@ class Car:
         self.hitbox.velocity = horiz + vert
         self.hitbox.position += self.hitbox.velocity * dt
         self.speed_norm = np.linalg.norm([self.hitbox.velocity[0], self.hitbox.velocity[2]])
-        print("Position:", self.hitbox.position[:3])
+        #print("Position:", self.hitbox.position[:3])
 
         speed_0_1 = self.speed_norm / 130
         # Audio moteur
@@ -141,6 +144,12 @@ class Car:
                 self.hitbox.position[1] += 0.01
                 self.hitbox.velocity[1] += 7
                 self.jump_activate = False  
+
+    def reset(self):
+            self.moteur_channel.stop() 
+            self.hitbox.velocity = np.array([0.0, 0.0, 0.0, 1.0])
+            self.hitbox.position = np.array([0.0, 3.0, -190.0, 1.0])
+            self.hitbox.angle = np.zeros(3) 
 
 
     def play_engine_sound(self):

@@ -5,7 +5,6 @@ import glfw
 import numpy as np
 import pyrr
 from ctypes import *
-import random
 import pygame
 
 
@@ -21,11 +20,6 @@ class Game(object):
         self.init_context()
         self.init_programs()
         self.init_data()
-        self.i = 0
-        self.j = 0
-
-        self.up = pyrr.Vector3([0.0, 1.0, 0.0])
-
 
     def init_window(self):
         # initialisation de la librairie glfw et du context opengl associé
@@ -86,11 +80,9 @@ class Game(object):
             dt = now - last_time
             last_time = now
 
-            self.objects_manager.collision()
-            self.objects_manager.render()
+            self.objects_manager.update()
 
             self.car.move(dt)
-            #print("Car position:", self.car.hitbox.position[:3])
 
             # changement de buffer d'affichage pour éviter un effet de scintillement
             glfw.swap_buffers(self.window)
@@ -105,14 +97,9 @@ class Game(object):
 
         if key == glfw.KEY_R and action == glfw.PRESS:
             # Reset the car position and velocity
-            self.car.hitbox.velocity = np.array([0.0, 0.0, 0.0, 1.0])
-            self.car.hitbox.position = np.array([0.0, 3.0, -190.0, 1.0])
-            self.car.hitbox.angle = np.zeros(3) 
-
-        if key == glfw.KEY_T and action == glfw.PRESS:
-            self.car.hitbox.velocity = np.array([0.0, 0.0, 0.0, 1.0])
-            self.car.hitbox.position = np.array([-260.0, 2.0, -390.0, 1])
-            self.car.hitbox.angle = np.zeros(3) 
+            self.car.reset()
+            self.objects_manager.reset()
+            self.car.keybinds_activate = True
 
         if key == glfw.KEY_SPACE and action == glfw.PRESS:
             self.car.jump()

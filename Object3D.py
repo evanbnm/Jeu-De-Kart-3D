@@ -21,6 +21,7 @@ class Object3D:
         self.color = None
         self.on_ground = False  # Indique si l'objet est au sol
         self.timer = None
+        self.checkpoint = False
 
     def render(self, position=None, angle=None):
         if position is not None:

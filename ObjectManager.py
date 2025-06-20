@@ -11,10 +11,7 @@ import OpenGL.GL as GL
 from CollisionManager import CollisionManager
 import glfw
 import pyrr
-
-
 import numpy as np
-import random
 
 class ObjectManager:
     def __init__(self,window, shaders):
@@ -127,6 +124,8 @@ class ObjectManager:
 
         self.finish_line = Object3D(self.vao_finish_line, np.array([0, 3.49, 0, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[1], self.texture_line, 12*3, np.array([20.0, 5.0, 2.0], dtype=np.float32), self.window, True)
         self.finish_line.change_color(np.array([1.0, 1.0, 1.0, 0.5], dtype=np.float32)) 
+        self.last_warning_time = 0.0
+
         self.wall1 = Object3D(self.vao_wall, np.array([0, 1.99, 200, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([20.0, 2.0, 1.0], dtype=np.float32), self.window, False)
         self.wall2 = Object3D(self.vao_wall, np.array([-390, 3.99, 310, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([1.0, 2.0, 20.0], dtype=np.float32), self.window, False)
         self.wall3 = Object3D(self.vao_wall, np.array([-290, 1.99, -390, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([1.0, 2.0, 20.0], dtype=np.float32), self.window, False)
@@ -176,8 +175,10 @@ class ObjectManager:
                 cube.float()
                 cube.render()
 
-        
-
+    def update(self):
+        self.collision()
+        self.check_finish_line()
+        self.render()
 
     def skybox_render(self):
         # Désactive la profondeur pour le rendu de la skybox
@@ -223,6 +224,7 @@ class ObjectManager:
         for cube in self.cubes:
             if self.collision_manager.detect_collision(self.kart, cube):
                 self.car.jump_activate = True
+                cube.checkpoint = True
                 cube.timer = glfw.get_time()
 
             if cube.timer is not None:
@@ -230,3 +232,32 @@ class ObjectManager:
                 if elapsed_time > 3.0:
                     cube.timer = None
 
+    def check_finish_line(self):
+        if not self.finish_line.checkpoint:
+            if self.collision_manager.detect_collision(self.kart, self.finish_line):
+                self.finish_line.checkpoint = True
+                self.finish_line.timer = glfw.get_time()
+            return
+        
+        else:
+            if all(cube.checkpoint for cube in self.cubes):
+                self.finish_line.change_color(np.array([0.0, 1.0, 0.0, 0.5], dtype=np.float32))
+                if self.collision_manager.detect_collision(self.kart, self.finish_line):
+                    final_time = glfw.get_time() - self.finish_line.timer
+                    print(f"Congratulations! You finished in {final_time:.2f} seconds!")
+                    self.reset()
+                    self.car.keybinds_activate = False
+                    self.car.reset()
+                return
+            else:
+                self.finish_line.change_color(np.array([1.0, 0.0, 0.0, 0.5], dtype=np.float32))
+                if glfw.get_time() > self.finish_line.timer + 3.0 and (glfw.get_time() - self.last_warning_time > 3.0):
+                    if self.collision_manager.detect_collision(self.kart, self.finish_line):
+                        print("You need to collect all mystery cubes before finishing!")
+                        self.last_warning_time = glfw.get_time()
+
+    def reset(self):
+        self.finish_line.checkpoint = False
+        self.finish_line.color = np.array([1.0, 1.0, 1.0, 0.5], dtype=np.float32)
+        for cube in self.cubes:
+            cube.checkpoint = False
