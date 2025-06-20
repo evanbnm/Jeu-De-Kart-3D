@@ -1,14 +1,13 @@
 import tool
 from KartFactory import create_kart
 from Object3D import Object3D
-from Car import Car
 from Basics.sol import generate_sol
 from Basics.mystery import sommets_mystery, index_mystery
-from Basics.sphere import sommets_sphere, index_sphere
 from Basics.skybox import skybox_vertices
 from Basics.wall import generate_wall
 import OpenGL.GL as GL
 from CollisionManager import CollisionManager
+from TextureManager import TextureManager
 import glfw
 import pyrr
 import numpy as np
@@ -19,59 +18,8 @@ class ObjectManager:
         self.window = window
         self.shaders = shaders
 
+        self.texture = TextureManager()
         self.collision_manager = CollisionManager()
-
-        # chargement des textures
-        self.default = tool.load_texture('Textures/white.png')
-        self.texture_id = tool.load_texture('Textures/texture.jpg')
-        self.texture_cube = tool.load_texture('Textures/cube.png')
-        self.texture_sol = tool.load_texture('Textures/sol.jpg')
-        self.texture_diamond = tool.load_texture('Textures/diamond.png')
-        self.texture_mystery = tool.load_texture('Textures/mystery3.png')
-        self.texture_route = tool.load_texture('Textures/route.png')
-        self.texture_wall = tool.load_texture('Textures/wall.jpg')
-        self.texture_line = tool.load_texture('Textures/line.png')
-
-        skybox_faces1 = [
-        "textures/skybox1/px.png",
-        "textures/skybox1/nx.png",
-        "textures/skybox1/py.png",
-        "textures/skybox1/ny.png",
-        "textures/skybox1/pz.png",
-        "textures/skybox1/nz.png"
-        ]
-
-        skybox_faces2 = [
-        "textures/skybox2/px.png",
-        "textures/skybox2/nx.png",
-        "textures/skybox2/py.png",
-        "textures/skybox2/ny.png",
-        "textures/skybox2/pz.png",
-        "textures/skybox2/nz.png"
-        ]
-
-        skybox_faces3 = [
-        "textures/skybox3/px.png",
-        "textures/skybox3/nx.png",
-        "textures/skybox3/py.png",
-        "textures/skybox3/ny.png",
-        "textures/skybox3/pz.png",
-        "textures/skybox3/nz.png"
-        ]
-
-        skybox_faces4 = [
-        "textures/skybox4/px.png",
-        "textures/skybox4/nx.png",
-        "textures/skybox4/py.png",
-        "textures/skybox4/ny.png",
-        "textures/skybox4/pz.png",
-        "textures/skybox4/nz.png"
-        ]
-
-        self.texture_skybox1 = tool.load_cubemap(skybox_faces1)
-        self.texture_skybox2 = tool.load_cubemap(skybox_faces2)
-        self.texture_skybox3 = tool.load_cubemap(skybox_faces3)
-        self.texture_skybox4 = tool.load_cubemap(skybox_faces4)
 
         self.kart = create_kart(self.shaders[0], self.window)
 
@@ -86,50 +34,50 @@ class ObjectManager:
 
         self.vao_finish_line = tool.load_to_gpu(*generate_wall(20.0, 5.0, 2.0))
 
-        self.skybox = Object3D(self.vao_skybox, np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[2], self.texture_skybox1, 12*3, np.array([1000.0, 1000.0, 1000.0], dtype=np.float32), self.window, False, True)
+        self.skybox = Object3D(self.vao_skybox, np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[2], self.texture.skybox1, 12*3, np.array([1000.0, 1000.0, 1000.0], dtype=np.float32), self.window, False, True)
 
-        self.route1 = Object3D(self.vao_route1, np.array([0, 1, 0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 400], dtype=np.float32),self.window, False)
-        self.route2 = Object3D(self.vao_route2, np.array([0, 3, 300, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 200], dtype=np.float32),self.window, False)
+        self.route1 = Object3D(self.vao_route1, np.array([0, 1, 0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 400], dtype=np.float32),self.window, False)
+        self.route2 = Object3D(self.vao_route2, np.array([0, 3, 300, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 200], dtype=np.float32),self.window, False)
 
-        self.route3 = Object3D(self.vao_route2, np.array([-90, 3, 410, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([200, 0, 20], dtype=np.float32),self.window, False)
-        self.route4 = Object3D(self.vao_route3, np.array([-200, 3, 370, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
-        self.route5 = Object3D(self.vao_route2, np.array([-290, 3, 310, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([200, 0, 20], dtype=np.float32),self.window, False)
-        self.route6 = Object3D(self.vao_route3, np.array([-440, 5, 310, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
-        self.route7 = Object3D(self.vao_route1, np.array([-500, 5, 120, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 400], dtype=np.float32),self.window, False)
-        self.route8 = Object3D(self.vao_route3, np.array([-460, 5, -90, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
-        self.route9 = Object3D(self.vao_route2, np.array([-310, 3, -90, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([200, 0, 20], dtype=np.float32),self.window, False)
-        self.route10 = Object3D(self.vao_route3, np.array([-200, 3, -130, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
-        self.route11 = Object3D(self.vao_route2, np.array([-200, 1, -280, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 200], dtype=np.float32),self.window, False)
-        self.route12 = Object3D(self.vao_route3, np.array([-240, 1, -390, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
-        self.route12 = Object3D(self.vao_route3, np.array([-240, 1, -390, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
-        self.route13 = Object3D(self.vao_route3, np.array([-340, 3, -390, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
-        self.route14 = Object3D(self.vao_route3, np.array([-400, 3, -430, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
-        self.route15 = Object3D(self.vao_route3, np.array([-400, 5, -530, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
-        self.route16 = Object3D(self.vao_route2, np.array([-310, 5, -590, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([200, 0, 20], dtype=np.float32),self.window, False)
-        self.route17 = Object3D(self.vao_route2, np.array([-220, 5, -480, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 200], dtype=np.float32),self.window, False)
-        self.route18 = Object3D(self.vao_route3, np.array([-220, 5, -380, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
-        self.route19 = Object3D(self.vao_route3, np.array([-180, 5, -320, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
-        self.route20 = Object3D(self.vao_route3, np.array([-80, 3, -315, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
-        self.route21 = Object3D(self.vao_route3, np.array([20, 1, -310, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
-        self.route22 = Object3D(self.vao_route3, np.array([80, 1, -270, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
-        self.route23 = Object3D(self.vao_route3, np.array([40, 1, -210, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture_route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
-        
+        self.route3 = Object3D(self.vao_route2, np.array([-90, 3, 410, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([200, 0, 20], dtype=np.float32),self.window, False)
+        self.route4 = Object3D(self.vao_route3, np.array([-200, 3, 370, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
+        self.route5 = Object3D(self.vao_route2, np.array([-290, 3, 310, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([200, 0, 20], dtype=np.float32),self.window, False)
+        self.route6 = Object3D(self.vao_route3, np.array([-440, 5, 310, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
+        self.route7 = Object3D(self.vao_route1, np.array([-500, 5, 120, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 400], dtype=np.float32),self.window, False)
+        self.route8 = Object3D(self.vao_route3, np.array([-460, 5, -90, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
+        self.route9 = Object3D(self.vao_route2, np.array([-310, 3, -90, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([200, 0, 20], dtype=np.float32),self.window, False)
+        self.route10 = Object3D(self.vao_route3, np.array([-200, 3, -130, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
+        self.route11 = Object3D(self.vao_route2, np.array([-200, 1, -280, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 200], dtype=np.float32),self.window, False)
+        self.route12 = Object3D(self.vao_route3, np.array([-240, 1, -390, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
+        self.route12 = Object3D(self.vao_route3, np.array([-240, 1, -390, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
+        self.route13 = Object3D(self.vao_route3, np.array([-340, 3, -390, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
+        self.route14 = Object3D(self.vao_route3, np.array([-400, 3, -430, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
+        self.route15 = Object3D(self.vao_route3, np.array([-400, 5, -530, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
+        self.route16 = Object3D(self.vao_route2, np.array([-310, 5, -590, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([200, 0, 20], dtype=np.float32),self.window, False)
+        self.route17 = Object3D(self.vao_route2, np.array([-220, 5, -480, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 200], dtype=np.float32),self.window, False)
+        self.route18 = Object3D(self.vao_route3, np.array([-220, 5, -380, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
+        self.route19 = Object3D(self.vao_route3, np.array([-180, 5, -320, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
+        self.route20 = Object3D(self.vao_route3, np.array([-80, 3, -315, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
+        self.route21 = Object3D(self.vao_route3, np.array([20, 1, -310, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
+        self.route22 = Object3D(self.vao_route3, np.array([80, 1, -270, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
+        self.route23 = Object3D(self.vao_route3, np.array([40, 1, -210, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([100, 0, 20], dtype=np.float32),self.window, False)
+
         self.routes = [self.route1, self.route2, self.route3, self.route4, self.route5, self.route6, self.route7, self.route8, self.route9, self.route10, self.route11, self.route12, self.route13, self.route14, self.route15, self.route16, self.route17, self.route18, self.route19, self.route20, self.route21, self.route22, self.route23]
 
-        self.cube_item1 = Object3D(self.vao_mystery, np.array([0.0, 1.0, 100.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture_mystery, len(index_mystery)*3, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, True)
-        self.cube_item2 = Object3D(self.vao_mystery, np.array([-300.0, 3.0, 310.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture_mystery, len(index_mystery)*3, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, True)
-        self.cube_item3 = Object3D(self.vao_mystery, np.array([-195.0, 1.0, -290.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture_mystery, len(index_mystery)*3, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, True)
-        self.cube_item4 = Object3D(self.vao_mystery, np.array([-330.0, 3.0, -385.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture_mystery, len(index_mystery)*3, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, True)
+        self.cube_item1 = Object3D(self.vao_mystery, np.array([0.0, 1.0, 100.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture.mystery, len(index_mystery)*3, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, True)
+        self.cube_item2 = Object3D(self.vao_mystery, np.array([-300.0, 3.0, 310.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture.mystery, len(index_mystery)*3, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, True)
+        self.cube_item3 = Object3D(self.vao_mystery, np.array([-195.0, 1.0, -290.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture.mystery, len(index_mystery)*3, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, True)
+        self.cube_item4 = Object3D(self.vao_mystery, np.array([-330.0, 3.0, -385.0, 1], dtype=np.float32),np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture.mystery, len(index_mystery)*3, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, True)
         self.cubes = [self.cube_item1, self.cube_item2, self.cube_item3, self.cube_item4]
 
-        self.finish_line = Object3D(self.vao_finish_line, np.array([0, 3.49, 0, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[1], self.texture_line, 12*3, np.array([20.0, 5.0, 2.0], dtype=np.float32), self.window, True)
+        self.finish_line = Object3D(self.vao_finish_line, np.array([0, 3.49, 0, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[1], self.texture.line, 12*3, np.array([20.0, 5.0, 2.0], dtype=np.float32), self.window, True)
         self.finish_line.change_color(np.array([1.0, 1.0, 1.0, 0.5], dtype=np.float32)) 
         self.last_warning_time = 0.0
 
-        self.wall1 = Object3D(self.vao_wall, np.array([0, 1.99, 200, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([20.0, 2.0, 1.0], dtype=np.float32), self.window, False)
-        self.wall2 = Object3D(self.vao_wall, np.array([-390, 3.99, 310, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([1.0, 2.0, 20.0], dtype=np.float32), self.window, False)
-        self.wall3 = Object3D(self.vao_wall, np.array([-290, 1.99, -390, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([1.0, 2.0, 20.0], dtype=np.float32), self.window, False)
-        self.wall4 = Object3D(self.vao_wall, np.array([-400, 3.99, -480, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture_sol, 12*3, np.array([20.0, 2.0, 1.0], dtype=np.float32), self.window, False)
+        self.wall1 = Object3D(self.vao_wall, np.array([0, 1.99, 200, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture.sol, 12*3, np.array([20.0, 2.0, 1.0], dtype=np.float32), self.window, False)
+        self.wall2 = Object3D(self.vao_wall, np.array([-390, 3.99, 310, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture.sol, 12*3, np.array([1.0, 2.0, 20.0], dtype=np.float32), self.window, False)
+        self.wall3 = Object3D(self.vao_wall, np.array([-290, 1.99, -390, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture.sol, 12*3, np.array([1.0, 2.0, 20.0], dtype=np.float32), self.window, False)
+        self.wall4 = Object3D(self.vao_wall, np.array([-400, 3.99, -480, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture.sol, 12*3, np.array([20.0, 2.0, 1.0], dtype=np.float32), self.window, False)
 
         self.walls = [self.wall1, self.wall2, self.wall3, self.wall4]
 
@@ -164,8 +112,8 @@ class ObjectManager:
     
         # Rendu de la skybox
         self.skybox_render()
+
         # Rendu des objets
-        
         for obj in self.objects:
             if obj is not self.skybox:
                 obj.render()
@@ -190,13 +138,13 @@ class ObjectManager:
 
     def change_skybox(self, skybox_number):
         if skybox_number == 1:
-            self.skybox.change_skybox_texture(self.texture_skybox1)
+            self.skybox.change_skybox_texture(self.texture.skybox1)
         elif skybox_number == 2:
-            self.skybox.change_skybox_texture(self.texture_skybox2)
+            self.skybox.change_skybox_texture(self.texture.skybox2)
         elif skybox_number == 3:
-            self.skybox.change_skybox_texture(self.texture_skybox3)
+            self.skybox.change_skybox_texture(self.texture.skybox3)
         elif skybox_number == 4:
-            self.skybox.change_skybox_texture(self.texture_skybox4)
+            self.skybox.change_skybox_texture(self.texture.skybox4)
 
 
     def collision(self):
@@ -237,7 +185,6 @@ class ObjectManager:
             if self.collision_manager.detect_collision(self.kart, self.finish_line):
                 self.finish_line.checkpoint = True
                 self.finish_line.timer = glfw.get_time()
-            return
         
         else:
             if all(cube.checkpoint for cube in self.cubes):
@@ -248,7 +195,6 @@ class ObjectManager:
                     self.reset()
                     self.car.keybinds_activate = False
                     self.car.reset()
-                return
             else:
                 self.finish_line.change_color(np.array([1.0, 0.0, 0.0, 0.5], dtype=np.float32))
                 if glfw.get_time() > self.finish_line.timer + 3.0 and (glfw.get_time() - self.last_warning_time > 3.0):
