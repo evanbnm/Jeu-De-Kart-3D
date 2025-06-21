@@ -5,6 +5,7 @@ from Basics.sol import generate_sol
 from Basics.mystery import sommets_mystery, index_mystery
 from Basics.skybox import skybox_vertices
 from Basics.wall import generate_wall
+from Basics.rectangle import generate_rectangle
 import OpenGL.GL as GL
 from Python.CollisionManager import CollisionManager
 from Python.TextureManager import TextureManager
@@ -33,6 +34,13 @@ class ObjectManager:
         self.vao_wall = tool.load_to_gpu(*generate_wall(20.0, 2.0, 1.0))
 
         self.vao_finish_line = tool.load_to_gpu(*generate_wall(20.0, 5.0, 2.0))
+
+        self.vao_digit = tool.load_to_gpu(*generate_rectangle(0.2, 0.2))
+
+        self.speed_unit = Object3D(self.vao_digit, np.array([0.0, 1.5, -190.0, 1.0], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture.zero, 6, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, False)
+        self.speed_decade = Object3D(self.vao_digit, np.array([0.0, 1.5, -190.0, 1.0], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture.zero, 6, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, False)
+        self.speed_cent = Object3D(self.vao_digit, np.array([1.0, 1.5, -190.0, 1.0], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture.zero, 6, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, False)
+        self.digits = [self.speed_cent, self.speed_decade, self.speed_unit]
 
         self.skybox = Object3D(self.vao_skybox, np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[2], self.texture.skybox1, 12*3, np.array([1000.0, 1000.0, 1000.0], dtype=np.float32), self.window, False, True)
 
@@ -82,6 +90,7 @@ class ObjectManager:
         self.walls = [self.wall1, self.wall2, self.wall3, self.wall4]
 
         self.objects.extend([self.kart, self.skybox])
+        self.objects.extend(self.digits)
         self.objects.extend(self.routes)
         self.objects.extend(self.walls)
         self.objects.extend([self.finish_line])
@@ -124,6 +133,8 @@ class ObjectManager:
                 cube.render()
 
     def update(self):
+        self.show_speed()
+        self.speed_digits_follow_car()
         self.collision()
         self.check_finish_line()
         self.render()
@@ -207,3 +218,21 @@ class ObjectManager:
         self.finish_line.color = np.array([1.0, 1.0, 1.0, 0.5], dtype=np.float32)
         for cube in self.cubes:
             cube.checkpoint = False
+
+    def speed_digits_follow_car(self):
+        # Décalages relatifs pour chaque chiffre (cent, decade, unit)
+        offsets = [
+            np.array([0.2, 0.5, -1.5, 0.0], dtype=np.float32),  # cent à gauche
+            np.array([0.0, 0.5, -1.5, 0.0], dtype=np.float32),   # decade au centre
+            np.array([-0.2, 0.5, -1.5, 0.0], dtype=np.float32)    # unit à droite
+        ]
+        for digit, offset in zip(self.digits, offsets):
+            rotation_matrix = pyrr.matrix44.create_from_y_rotation(self.kart.angle[1])
+            rotated_offset = pyrr.matrix44.apply_to_vector(rotation_matrix, offset)
+            digit.position = self.kart.position + rotated_offset
+            digit.angle = np.array([0.0, self.kart.angle[1], 0.0], dtype=np.float32)
+        
+    def show_speed(self):
+        speed_str = f"{int(self.car.speed_norm):03d}"
+        for i, digit in enumerate(self.digits):
+            digit.texture = self.texture.digits[int(speed_str[i])]

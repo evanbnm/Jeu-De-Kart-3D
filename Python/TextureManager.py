@@ -50,3 +50,27 @@ class TextureManager:
         self.skybox2 = tool.load_cubemap(skybox_faces2)
         self.skybox3 = tool.load_cubemap(skybox_faces3)
         self.skybox4 = tool.load_cubemap(skybox_faces4)
+
+        self.zero = tool.load_texture('Textures/zero.png')
+        self.one = tool.load_texture('Textures/one.png')
+        self.two = tool.load_texture('Textures/two.png')
+        self.three = tool.load_texture('Textures/three.png')
+        self.four = tool.load_texture('Textures/four.png')
+        self.five = tool.load_texture('Textures/five.png')
+        self.six = tool.load_texture('Textures/six.png')
+        self.seven = tool.load_texture('Textures/seven.png')
+        self.eight = tool.load_texture('Textures/eight.png')
+        self.nine = tool.load_texture('Textures/nine.png')
+
+        self.digits = {
+            0: self.zero,
+            1: self.one,
+            2: self.two,
+            3: self.three,
+            4: self.four,
+            5: self.five,
+            6: self.six,
+            7: self.seven,
+            8: self.eight,
+            9: self.nine
+        }

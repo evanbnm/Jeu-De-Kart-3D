@@ -57,7 +57,6 @@ class CollisionManager:
             max2 = obj2.position[i] + obj2.size[i] / 2
             overlap = min(max1, max2) - max(min1, min2)
             overlaps.append(overlap)
-        # Trouver l'axe avec le plus petit overlap (collision la plus faible)
         min_overlap = min(overlaps)
         axe_index = overlaps.index(min_overlap)
         axe = ['x', 'y', 'z'][axe_index]
