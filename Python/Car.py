@@ -148,7 +148,7 @@ class Car:
     def reset(self):
             self.moteur_channel.stop() 
             self.hitbox.velocity = np.array([0.0, 0.0, 0.0, 1.0])
-            self.hitbox.position = np.array([0.0, 3.0, -190.0, 1.0])
+            self.hitbox.position = np.array([0.0, 1.1, -190.0, 1.0])
             self.hitbox.angle = np.zeros(3) 
 
 
