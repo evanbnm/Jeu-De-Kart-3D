@@ -133,10 +133,10 @@ class ObjectManager:
                 cube.render()
 
     def update(self):
-        self.show_speed()
-        self.speed_digits_follow_car()
         self.collision()
         self.check_finish_line()
+        self.show_speed()
+        self.speed_digits_follow_car()
         self.render()
 
     def skybox_render(self):
@@ -203,9 +203,9 @@ class ObjectManager:
                 if self.collision_manager.detect_collision(self.kart, self.finish_line):
                     final_time = glfw.get_time() - self.finish_line.timer
                     print(f"Congratulations! You finished in {final_time:.2f} seconds!")
-                    self.reset()
                     self.car.keybinds_activate = False
                     self.car.reset()
+                    self.reset()
             else:
                 self.finish_line.change_color(np.array([1.0, 0.0, 0.0, 0.5], dtype=np.float32))
                 if glfw.get_time() > self.finish_line.timer + 3.0 and (glfw.get_time() - self.last_warning_time > 3.0):

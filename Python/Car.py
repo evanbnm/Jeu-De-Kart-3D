@@ -13,7 +13,7 @@ class Car:
         self.gravity  = np.array([0.0, -9.81, 0.0, 0.0], dtype=np.float32)
         self.rotation_speed = 2
         self.speed = 50
-        self.speed_norm = 1
+        self.speed_norm = 0.0  
         self.jump_activate = False
         self.keybinds_activate = False
 
@@ -101,6 +101,7 @@ class Car:
 
     # ------------------------------------------------------------------
     def update_respawn(self, dt):
+        self.speed_norm = 0.0  
         self.moteur_channel.stop()  # Stoppe le son moteur pendant le respawn
         self.respawn_t += dt
         alpha = min(self.respawn_t / self.respawn_dur, 1.0)
@@ -150,6 +151,7 @@ class Car:
             self.hitbox.velocity = np.array([0.0, 0.0, 0.0, 1.0])
             self.hitbox.position = np.array([0.0, 1.1, -190.0, 1.0])
             self.hitbox.angle = np.zeros(3) 
+            self.speed_norm = 0.0
 
 
     def play_engine_sound(self):
