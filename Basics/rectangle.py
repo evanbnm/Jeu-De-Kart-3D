@@ -1,16 +1,15 @@
 import numpy as np
 
 
-def generate_rectangle(length, width, center=(0, 0, 0)):
+def generate_rectangle(length, width):
     half_length = length / 2.0
     half_width = width / 2.0
-    cx, cy, cz = center
 
-    # Rectangle dans le plan XY, centré en (cx, cy, cz)
-    p0 = (cx - half_length, cy - half_width, cz)
-    p1 = (cx + half_length, cy - half_width, cz)
-    p2 = (cx + half_length, cy + half_width, cz)
-    p3 = (cx - half_length, cy + half_width, cz)
+    # Rectangle dans le plan XY
+    p0 = (-half_length, -half_width, 0)
+    p1 = ( half_length, -half_width, 0)
+    p2 = ( half_length,  half_width, 0)
+    p3 = (-half_length,  half_width, 0)
 
     n = (0, 0, 1)  # normale selon Z
     c = (1, 1, 1)

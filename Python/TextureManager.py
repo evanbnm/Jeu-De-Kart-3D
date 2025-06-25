@@ -3,9 +3,7 @@ import Python.tool as tool
 class TextureManager:
     def __init__(self):
         self.default = tool.load_texture('Textures/white.png')
-        self.cube = tool.load_texture('Textures/cube.png')
-        self.sol = tool.load_texture('Textures/sol.jpg')
-        self.diamond = tool.load_texture('Textures/diamond.png')
+        self.wall = tool.load_texture('Textures/wall.png')
         self.mystery = tool.load_texture('Textures/mystery.png')
         self.route = tool.load_texture('Textures/route.png')
         self.line = tool.load_texture('Textures/line.png')
@@ -51,16 +49,16 @@ class TextureManager:
         self.skybox3 = tool.load_cubemap(skybox_faces3)
         self.skybox4 = tool.load_cubemap(skybox_faces4)
 
-        self.zero = tool.load_texture('Textures/zero.png')
-        self.one = tool.load_texture('Textures/one.png')
-        self.two = tool.load_texture('Textures/two.png')
-        self.three = tool.load_texture('Textures/three.png')
-        self.four = tool.load_texture('Textures/four.png')
-        self.five = tool.load_texture('Textures/five.png')
-        self.six = tool.load_texture('Textures/six.png')
-        self.seven = tool.load_texture('Textures/seven.png')
-        self.eight = tool.load_texture('Textures/eight.png')
-        self.nine = tool.load_texture('Textures/nine.png')
+        self.zero = tool.load_texture('Textures/digits/zero.png')
+        self.one = tool.load_texture('Textures/digits/one.png')
+        self.two = tool.load_texture('Textures/digits/two.png')
+        self.three = tool.load_texture('Textures/digits/three.png')
+        self.four = tool.load_texture('Textures/digits/four.png')
+        self.five = tool.load_texture('Textures/digits/five.png')
+        self.six = tool.load_texture('Textures/digits/six.png')
+        self.seven = tool.load_texture('Textures/digits/seven.png')
+        self.eight = tool.load_texture('Textures/digits/eight.png')
+        self.nine = tool.load_texture('Textures/digits/nine.png')
 
         self.digits = {
             0: self.zero,

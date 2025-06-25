@@ -2,7 +2,9 @@ class CollisionManager:
     def __init__(self):
         pass
 
+
     def apply_collision(self, obj1, obj2, axe=None):
+        """Applique la détection de collision entre deux objets"""
         if axe is None:
             axe = self.detect_collision_and_axe(obj1, obj2)
             self.handle_collision(obj1, obj2, axe)
@@ -11,8 +13,8 @@ class CollisionManager:
                 self.handle_collision(obj1, obj2, axe)
 
                 
-        
     def detect_collision(self, obj1, obj2):
+        """Détecte une collision entre deux objets 3D en utilisant AABB"""
          # Calcul des coins min/max à partir du centre
         min1 = [obj1.position[i] - obj1.size[i] / 2 for i in range(3)]
         max1 = [obj1.position[i] + obj1.size[i] / 2 for i in range(3)]
@@ -24,8 +26,9 @@ class CollisionManager:
                 min1[1] < max2[1] and max1[1] > min2[1] and
                 min1[2] < max2[2] and max1[2] > min2[2])
     
+
     def handle_collision(self, obj1, obj2, axe):
-        # Simple collision response: stop movement
+        """Gère la collision entre deux objets en fonction de l'axe de collision"""
         if axe == 'x':
             obj1.velocity[0] = 0
             if obj1.position[0] < obj2.position[0]:
@@ -47,7 +50,9 @@ class CollisionManager:
             else:
                 obj1.position[2] = obj2.position[2] + (obj2.size[2] + obj1.size[2]) / 2
 
+
     def detect_axe_collision(self, obj1, obj2):
+        """Détecte l'axe de collision entre deux objets"""
         # Calcul des overlaps sur chaque axe
         overlaps = []
         for i in range(3):
@@ -62,7 +67,9 @@ class CollisionManager:
         axe = ['x', 'y', 'z'][axe_index]
         return axe
     
+
     def detect_collision_and_axe(self, obj1, obj2):
+        """Détecte une collision et l'axe de collision entre deux objets"""
         if self.detect_collision(obj1, obj2):
             axe = self.detect_axe_collision(obj1, obj2)
             return axe

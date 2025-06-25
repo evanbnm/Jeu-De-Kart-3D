@@ -22,20 +22,19 @@ class ObjectManager:
         self.texture = TextureManager()
         self.collision_manager = CollisionManager()
 
-        self.kart = create_kart(self.shaders[0], self.window)
-
+        # Chargement des VAOs
         self.vao_route1 = tool.load_to_gpu(*generate_sol(400.0, 20.0))
         self.vao_route2 = tool.load_to_gpu(*generate_sol(200.0, 20.0))
         self.vao_route3 = tool.load_to_gpu(*generate_sol(100.0, 20.0))
-
         self.vao_mystery = tool.load_to_gpu(sommets_mystery, index_mystery)
         self.vao_skybox = tool.load_skybox_to_gpu(skybox_vertices)
-
         self.vao_wall = tool.load_to_gpu(*generate_wall(20.0, 2.0, 1.0))
-
         self.vao_finish_line = tool.load_to_gpu(*generate_wall(20.0, 5.0, 2.0))
-
         self.vao_digit = tool.load_to_gpu(*generate_rectangle(0.2, 0.2))
+
+        # Création des objets
+
+        self.kart = create_kart(self.shaders[0], self.window)
 
         self.speed_unit = Object3D(self.vao_digit, np.array([0.0, 1.5, -190.0, 1.0], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture.zero, 6, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, False)
         self.speed_decade = Object3D(self.vao_digit, np.array([0.0, 1.5, -190.0, 1.0], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[1], self.texture.zero, 6, np.array([2.0, 2.0, 2.0], dtype=np.float32), self.window, False)
@@ -46,7 +45,6 @@ class ObjectManager:
 
         self.route1 = Object3D(self.vao_route1, np.array([0, 1, 0, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 400], dtype=np.float32),self.window, False)
         self.route2 = Object3D(self.vao_route2, np.array([0, 3, 300, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 200], dtype=np.float32),self.window, False)
-
         self.route3 = Object3D(self.vao_route2, np.array([-90, 3, 410, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([200, 0, 20], dtype=np.float32),self.window, False)
         self.route4 = Object3D(self.vao_route3, np.array([-200, 3, 370, 1], dtype=np.float32), np.array([0, 0, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([20, 0, 100], dtype=np.float32),self.window, False)
         self.route5 = Object3D(self.vao_route2, np.array([-290, 3, 310, 1], dtype=np.float32), np.array([0, np.pi/2, 0], dtype=np.float32), self.shaders[0], self.texture.route, 2*3, np.array([200, 0, 20], dtype=np.float32),self.window, False)
@@ -82,10 +80,10 @@ class ObjectManager:
         self.finish_line.change_color(np.array([1.0, 1.0, 1.0, 0.5], dtype=np.float32)) 
         self.last_warning_time = 0.0
 
-        self.wall1 = Object3D(self.vao_wall, np.array([0, 1.99, 200, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture.sol, 12*3, np.array([20.0, 2.0, 1.0], dtype=np.float32), self.window, False)
-        self.wall2 = Object3D(self.vao_wall, np.array([-390, 3.99, 310, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture.sol, 12*3, np.array([1.0, 2.0, 20.0], dtype=np.float32), self.window, False)
-        self.wall3 = Object3D(self.vao_wall, np.array([-290, 1.99, -390, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture.sol, 12*3, np.array([1.0, 2.0, 20.0], dtype=np.float32), self.window, False)
-        self.wall4 = Object3D(self.vao_wall, np.array([-400, 3.99, -480, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture.sol, 12*3, np.array([20.0, 2.0, 1.0], dtype=np.float32), self.window, False)
+        self.wall1 = Object3D(self.vao_wall, np.array([0, 1.99, 200, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture.wall, 12*3, np.array([20.0, 2.0, 1.0], dtype=np.float32), self.window, False)
+        self.wall2 = Object3D(self.vao_wall, np.array([-390, 3.99, 310, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture.wall, 12*3, np.array([1.0, 2.0, 20.0], dtype=np.float32), self.window, False)
+        self.wall3 = Object3D(self.vao_wall, np.array([-290, 1.99, -390, 1], dtype=np.float32), np.array([0.0, 0.0, 0.0], dtype=np.float32), self.shaders[0], self.texture.wall, 12*3, np.array([1.0, 2.0, 20.0], dtype=np.float32), self.window, False)
+        self.wall4 = Object3D(self.vao_wall, np.array([-400, 3.99, -480, 1], dtype=np.float32), np.array([0.0, np.pi/2, 0.0], dtype=np.float32), self.shaders[0], self.texture.wall, 12*3, np.array([20.0, 2.0, 1.0], dtype=np.float32), self.window, False)
 
         self.walls = [self.wall1, self.wall2, self.wall3, self.wall4]
 
@@ -96,9 +94,11 @@ class ObjectManager:
         self.objects.extend([self.finish_line])
 
     def send_car(self, car):
+        """ Envoie l'objet car à l'ObjectManager pour qu'il puisse être utilisé dans les méthodes de rendu et de mise à jour """
         self.car = car
 
     def camera(self):
+        """ Met à jour la position de la caméra en fonction de la position et de la direction du kart """
         pos3 = np.array(self.kart.position[:3], dtype=np.float32)
         dir3 = np.array(self.kart.dir[:3], dtype=np.float32)
         self.camera_pos = pos3 - 7.0 * dir3 + np.array([0, 2.0, 0.0], dtype=np.float32)
@@ -109,7 +109,7 @@ class ObjectManager:
         for prog_id in self.shaders:
             if prog_id == self.shaders[2]:  # Skybox shader
                 view = pyrr.matrix44.create_look_at(eye=self.camera_pos, target=camera_target_skybox, up=np.array([0, 1, 0], dtype=np.float32), dtype=np.float32)
-            else:  # Other shaders
+            else:  # Autres shaders
                  view = pyrr.matrix44.create_look_at(eye=self.camera_pos, target=camera_target, up=np.array([0, 1, 0], dtype=np.float32), dtype=np.float32)
 
             GL.glUseProgram(prog_id)
@@ -117,8 +117,9 @@ class ObjectManager:
             GL.glUniformMatrix4fv(loc, 1, GL.GL_FALSE, view)
 
     def render(self):
+        """ Rendu de tous les objets """
         self.camera()
-    
+
         # Rendu de la skybox
         self.skybox_render()
 
@@ -133,6 +134,7 @@ class ObjectManager:
                 cube.render()
 
     def update(self):
+        """ Met à jour les objets du jeu """
         self.collision()
         self.check_finish_line()
         self.show_speed()
@@ -140,6 +142,7 @@ class ObjectManager:
         self.render()
 
     def skybox_render(self):
+        """ Rendu de la skybox """
         # Désactive la profondeur pour le rendu de la skybox
         GL.glDepthMask(GL.GL_FALSE)
         self.skybox.render()
@@ -148,6 +151,7 @@ class ObjectManager:
 
 
     def change_skybox(self, skybox_number):
+        """ Change la texture de la skybox en fonction du numéro passé en paramètre """
         if skybox_number == 1:
             self.skybox.change_skybox_texture(self.texture.skybox1)
         elif skybox_number == 2:
@@ -159,10 +163,12 @@ class ObjectManager:
 
 
     def collision(self):
+        """ Gère les collisions entre le kart et les objets du jeu """
         self.check_on_ground()
         for route in self.routes:
             self.collision_manager.apply_collision(self.kart, route)
 
+        # Définit les axes de collision pour les murs en fonction de leur orientation
         for wall in self.walls:
             if wall.angle[1] == 0.0:
                 self.collision_manager.apply_collision(self.kart, wall, axe='x')
@@ -173,13 +179,16 @@ class ObjectManager:
 
 
     def check_on_ground(self):
+        """ Vérifie si le kart est sur le sol ou non """
         for route in self.routes:
             if self.collision_manager.detect_collision_and_axe(self.kart, route) == 'y':
                 self.kart.on_ground = True
                 return
             self.kart.on_ground = False
 
+
     def check_mystery_cube_collision(self):
+        """ Vérifie les collisions entre le kart et les cubes mystères """
         for cube in self.cubes:
             if self.collision_manager.detect_collision(self.kart, cube):
                 self.car.jump_activate = True
@@ -191,7 +200,9 @@ class ObjectManager:
                 if elapsed_time > 3.0:
                     cube.timer = None
 
+
     def check_finish_line(self):
+        """ Vérifie si le kart a franchi la ligne d'arrivée dans les bonnes conditions """
         if not self.finish_line.checkpoint:
             if self.collision_manager.detect_collision(self.kart, self.finish_line):
                 self.finish_line.checkpoint = True
@@ -213,13 +224,17 @@ class ObjectManager:
                         print("You need to collect all mystery cubes before finishing!")
                         self.last_warning_time = glfw.get_time()
 
+
     def reset(self):
+        """ Réinitialise l'état des objets du jeu """
         self.finish_line.checkpoint = False
         self.finish_line.color = np.array([1.0, 1.0, 1.0, 0.5], dtype=np.float32)
         for cube in self.cubes:
             cube.checkpoint = False
 
+
     def speed_digits_follow_car(self):
+        """ Met à jour la position des chiffres de la vitesse pour qu'ils suivent le kart """
         # Décalages relatifs pour chaque chiffre (cent, decade, unit)
         offsets = [
             np.array([0.2, 0.5, -1.5, 0.0], dtype=np.float32),  # cent à gauche
@@ -232,7 +247,9 @@ class ObjectManager:
             digit.position = self.kart.position + rotated_offset
             digit.angle = np.array([0.0, self.kart.angle[1], 0.0], dtype=np.float32)
         
+
     def show_speed(self):
+        """ Met à jour les textures des chiffres de la vitesse en fonction de la vitesse actuelle du kart """
         speed_str = f"{int(self.car.speed_norm):03d}"
         for i, digit in enumerate(self.digits):
             digit.texture = self.texture.digits[int(speed_str[i])]

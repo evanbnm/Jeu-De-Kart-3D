@@ -124,13 +124,13 @@ def create_kart(shader_program, window):
         all_indices.extend(i)
         index_offset += len(base_cube)
 
-    # ----- CONSTRUCTION DU VAO FINAL -----
+    # Construction du VAO
     vertices = np.array(all_vertices, dtype=np.float32).flatten()  # tout mettre en 1D pour la carte graphique
     indices = np.array(all_indices, dtype=np.uint32)
 
     vao = tool.load_to_gpu(vertices, indices)  # envoie les sommets/indices dans le GPU
 
-    # ----- CRÉATION DE L’OBJET 3D DU KART -----
+    # Création de l'objet 3D pour le kart
     texture = tool.load_texture("textures/white.png")  # texture blanche par défaut
     position = np.array([0.0, 1.1, -190.0, 1.0])         # position initiale du kart dans le monde
     angle = np.array([0.0,0.0,0.0])                                # aucune rotation au début

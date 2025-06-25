@@ -8,7 +8,6 @@ class Object3D:
         self.model_matrix = None
         self.angle = angle  
         self.position = position
-        self.y = position[1] + size[1] / 2.0 + 0.2 # Pour pas que le mystery cube passe sous le sol 
         self.velocity = np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32)
         self.shader_program = shader_program
         self.texture = texture  
@@ -18,17 +17,16 @@ class Object3D:
         self.window = window 
         self.transparent = transparent
         self.skybox = skybox
+
         self.color = None
         self.on_ground = False  # Indique si l'objet est au sol
         self.timer = None
         self.checkpoint = False
+        self.y = position[1] + size[1] / 2.0 + 0.2 # Pour pas que le mystery cube passe sous le sol 
 
-    def render(self, position=None, angle=None):
-        if position is not None:
-            self.position = position
-        if angle is not None:
-            self.angle = angle
 
+    def render(self):
+        """ Affiche l'objet 3D en fonction de son type"""
         if self.color is None:
             self.color = np.array([1.0, 1.0, 1.0, 1.0], dtype=np.float32)
 
@@ -44,6 +42,7 @@ class Object3D:
 
         GL.glUseProgram(self.shader_program)
 
+        # Calcul de la matrice de modèle
         if self.skybox:
             self.model_matrix = pyrr.matrix44.create_identity(dtype=np.float32)
 
@@ -62,8 +61,6 @@ class Object3D:
 
         if not self.skybox:
             GL.glBindTexture(GL.GL_TEXTURE_2D, self.texture)
-            GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_REPEAT)
-            GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_REPEAT)
 
         if self.skybox:
             GL.glBindTexture(GL.GL_TEXTURE_CUBE_MAP, self.texture)
@@ -74,9 +71,6 @@ class Object3D:
         GL.glUniform4fv(loc, 1, self.color)
 
         loc = GL.glGetUniformLocation(prog, "model")
-        if loc == -1:
-            pass
-            #print("Uniform 'model' not found in shader program.")
         GL.glUniformMatrix4fv(loc, 1, GL.GL_FALSE, self.model_matrix)
 
         GL.glBindVertexArray(self.vao)
@@ -93,12 +87,14 @@ class Object3D:
             GL.glDepthFunc(GL.GL_LESS)
             GL.glDepthMask(GL.GL_TRUE)
 
+
     def float(self):
+        """ Fait flotter le mystery cube en oscillant verticalement, en tournant et en changeant de couleur"""
         t = glfw.get_time()
         r = 0.1 + 0.9 * (0.5 + 0.5 * np.sin(t * 2.0))
         g = 0.1 + 0.9 * (0.5 + 0.5 * np.sin(t * 1.5 + 2))
         b = 0.1 + 0.9 * (0.5 + 0.5 * np.sin(t * 1.3 + 4))
-        a = 0.5  # transparence constante
+        a = 0.5  # Transparence 
 
         self.color = np.array([r, g, b, a], dtype=np.float32)
         y_offset = 0.2 * np.sin(2.0 * t)
@@ -108,11 +104,14 @@ class Object3D:
 
         self.position[1] = self.y + y_offset
     
+    
     def change_color(self, color):
+        """ Change la couleur de l'objet """
         self.color = color
 
 
     def change_skybox_texture(self, texture):
+        """ Change la texture de la skybox """
         if self.skybox:
             self.texture = texture
             GL.glBindTexture(GL.GL_TEXTURE_CUBE_MAP, self.texture)

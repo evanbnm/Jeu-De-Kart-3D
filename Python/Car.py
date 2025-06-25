@@ -5,7 +5,6 @@ import pygame
 
 class Car:
     def __init__(self, hitbox):
-        # Références
         self.hitbox = hitbox
 
         # Physique de base
@@ -35,16 +34,13 @@ class Car:
             filename = f"Sounds/moteur_pitch/moteur_{pitch_str}x.wav"
             self.moteur_sounds[round(pitch, 2)] = pygame.mixer.Sound(filename)
             pitch += 0.01
-            pitch = round(pitch, 2)  # Pour éviter les erreurs d'arrondi flottant
+            pitch = round(pitch, 2)  
 
-        self.current_pitch = 1.0  # pitch de base
-
-
+        self.current_pitch = 1.0  
 
 
-    # ------------------------------------------------------------------
     def move(self, dt):
-        # Si en animation de retour → on ignore les contrôles
+        """Déplace la voiture selon les entrées clavier et sa physique"""
         if self.is_respawning:
             self.update_respawn(dt)
             return
@@ -56,7 +52,7 @@ class Car:
         if not self.keybinds_activate:
             return
 
-        # ---- Entrées clavier ----
+        # Input clavier
         if glfw.get_key(win, glfw.KEY_W) == glfw.PRESS: 
             v += d * self.speed * dt
         if glfw.get_key(win, glfw.KEY_RIGHT_SHIFT) == glfw.PRESS or glfw.get_key(win, glfw.KEY_S) == glfw.PRESS: 
@@ -66,25 +62,25 @@ class Car:
         if glfw.get_key(win, glfw.KEY_D) == glfw.PRESS:
             self.hitbox.angle[1] += self.rotation_speed * dt * np.exp(-self.speed_norm**2 / 4000)
 
-        # ---- Physique basique ----
+        # Physique 
         horiz = np.array([v[0], 0, v[2], 0], dtype=np.float32)
         horiz = d * np.dot(horiz[:3], d[:3]) * self.friction ** dt 
         vert  = np.array([0, v[1], 0, 0], dtype=np.float32) + self.gravity * dt
         self.hitbox.velocity = horiz + vert
         self.hitbox.position += self.hitbox.velocity * dt
         self.speed_norm = np.linalg.norm([self.hitbox.velocity[0], self.hitbox.velocity[2]])
-        #print("Position:", self.hitbox.position[:3])
 
-        speed_0_1 = self.speed_norm / 130
         # Audio moteur
+        speed_0_1 = self.speed_norm / 130
         pitch = self.vitesse_to_pitch(speed_0_1)
         self.update_engine_pitch(pitch)
 
+        # Détection de respawn
         self.detect_respawn(dt)
 
 
-    # ------------------------------------------------------------------
     def start_respawn(self):
+        """Déclenche le respawn de la voiture."""
         self.is_respawning = True
         self.respawn_t = 0.0
         self.start_pos = self.hitbox.position.copy()
@@ -99,8 +95,9 @@ class Car:
         self.end_pos[1] += 0.5          # arrive 50 cm au-dessus du sol
         self.hitbox.velocity[:] = 0.0
 
-    # ------------------------------------------------------------------
+
     def update_respawn(self, dt):
+        """Met à jour l'animation de respawn."""
         self.speed_norm = 0.0  
         self.moteur_channel.stop()  # Stoppe le son moteur pendant le respawn
         self.respawn_t += dt
@@ -114,9 +111,9 @@ class Car:
             self.hitbox.velocity[:] = 0.0
             self.ground_buffer.clear()  # réinitialise l’historique
 
-    # ------------------------------------------------------------------
 
     def detect_respawn(self,dt):
+        """Détecte si la voiture doit être respawnée."""
         if self.hitbox.on_ground:
             self.fall_timer = 0.0
             # Ajoute la position avec un âge = 0
@@ -133,33 +130,36 @@ class Car:
         while self.ground_buffer and self.ground_buffer[0][1] > self.ground_memory_duration:
             self.ground_buffer.popleft()
 
-        # ---- Déclenchement du respawn ----
+        # Déclenche le respawn si la voiture est en l’air trop longtemps
         if self.fall_timer > self.fall_limit:
             self.start_respawn()
 
 
     def jump(self):
-        """Fait sauter la voiture si elle est au sol."""
+        """Fait sauter la voiture si elle est au sol et si le saut est activé."""
         if self.jump_activate:
             if self.hitbox.on_ground:
                 self.hitbox.position[1] += 0.01
                 self.hitbox.velocity[1] += 7
                 self.jump_activate = False  
 
+
     def reset(self):
-            self.moteur_channel.stop() 
-            self.hitbox.velocity = np.array([0.0, 0.0, 0.0, 1.0])
-            self.hitbox.position = np.array([0.0, 1.1, -190.0, 1.0])
-            self.hitbox.angle = np.zeros(3) 
-            self.speed_norm = 0.0
+        """Réinitialise la voiture à sa position de départ."""
+        self.moteur_channel.stop() 
+        self.hitbox.velocity = np.array([0.0, 0.0, 0.0, 1.0])
+        self.hitbox.position = np.array([0.0, 1.1, -190.0, 1.0])
+        self.hitbox.angle = np.zeros(3) 
+        self.speed_norm = 0.0
 
 
     def play_engine_sound(self):
-            """Lance le son moteur correspondant au pitch actuel."""
-            sound = self.moteur_sounds.get(round(self.current_pitch, 2))
-            if sound:
-                if not self.is_respawning:
-                    self.moteur_channel.play(sound, loops=-1)
+        """Lance le son moteur correspondant au pitch actuel."""
+        sound = self.moteur_sounds.get(round(self.current_pitch, 2))
+        if sound:
+            if not self.is_respawning:
+                self.moteur_channel.play(sound, loops=-1)
+
 
     def update_engine_pitch(self, new_pitch):
         """Met à jour le son moteur selon le nouveau pitch."""
@@ -169,9 +169,8 @@ class Car:
             self.current_pitch = rounded_pitch
             self.play_engine_sound()
 
+
     def vitesse_to_pitch(self, vitesse_norm):
-        """
-        Convertit une vitesse normalisée (0–1) en pitch moteur (0.35–2.0) avec moins de sensibilité au début.
-        """
+        """Convertit une vitesse normalisée (0–1) en pitch moteur (0.35–2.0) avec moins de sensibilité au début."""
         pitch = 0.35 + (2.0 - 0.35) * (vitesse_norm ** 0.6)
         return round(min(pitch, 2.0), 2)

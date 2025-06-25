@@ -32,7 +32,7 @@ void main(void)
 
 
     vec3 rgb = baseColor.rgb * lighting + specular * vec3(1.0);
-    float alpha = baseColor.a;  // préserve l'alpha combiné
+    float alpha = baseColor.a; 
 
     color = vec4(rgb, alpha);
 }
